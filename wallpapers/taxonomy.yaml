@@ -41,3 +41,4 @@ lineage:
   arcade-games: arcade games
 models:
   claude-opus-5-5: Claude Opus 5.5
+  vm/flash: Flash

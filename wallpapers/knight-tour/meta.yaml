@@ -1,0 +1,21 @@
+title: Knight's tour
+description: A knight's tour visits every square of a chessboard once; a closed one ends a knight's move from its start.
+alt: Dots mark every square of a checkerboard, joined by a line that brightens in four stages; one heavy step closes the loop.
+technique: [line]
+subject: [maths, games]
+lineage: []
+sources:
+  - kind: reference
+    topic: Knight's tour
+    url: https://en.wikipedia.org/wiki/Knight%27s_tour
+  - kind: reference
+    title: Des Rösselsprungs einfachste und allgemeinste Lösung
+    author: H. C. von Warnsdorff
+    year: 1823
+    lang: de
+notes: |
+  Warnsdorff's rule builds a tour by always moving to the square with the fewest onward moves, counting only squares not yet visited. Warnsdorff published it in 1823, and the rule does not always close a route, so the drawing starts over until the last square comes a knight's move from the first.
+
+  The sequence is rotated so the move left for last crosses the fewest others, one on this board; each of those crossings is cut so the move passes over the others. The route climbs through four steps of brightness as the squares are visited, so its start and its direction read without a key.
+added: 2026-10-28
+model: vm/flash

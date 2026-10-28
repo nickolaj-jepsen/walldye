@@ -1,0 +1,22 @@
+title: Patent sextant
+description: A sextant's scale reads twice the angle its index arm turns, so a 60-degree limb is graduated to 120 degrees.
+alt: A sextant with a graduated arc, a telescope and an index arm, one line running in from above through the two mirrors into the telescope.
+notes: |
+  The index mirror turns with the index arm, and the horizon mirror is fixed to the frame and returns the ray into the telescope. A star reflects off both and reaches the eye beside the horizon seen straight past the mirror.
+
+  Each mirror is set at half the angle between the two rays that meet on it, which is what makes both reflections exact.
+technique: [drafting]
+subject: [machines]
+lineage: [patent-drawings]
+sources:
+  - kind: reference
+    topic: Sextant
+    url: https://en.wikipedia.org/wiki/Sextant
+added: 2026-10-28
+model: vm/flash
+variants:
+  default:
+    label: With dimensions
+  undimensioned:
+    label: Without dimensions
+    alt: A sextant with a graduated arc, a telescope and an index arm, one line through the two mirrors into the telescope, and no dimension arc.

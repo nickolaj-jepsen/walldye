@@ -1,0 +1,38 @@
+title: Tissot indicatrices
+description: Tissot's indicatrices are equal circles on the globe; Mercator keeps them round but swells their area toward the poles.
+alt: Coastlines under a grid of meridians and parallels, a circle at each crossing larger toward the poles, and one on the equator in color.
+notes: |
+  Mercator's projection stretches every direction by the same factor at each latitude, the
+  secant of that latitude, so its indicatrices stay round and their area grows with the square
+  of the stretch.
+
+  Meridians are drawn every 30 degrees of longitude and parallels every 15 of latitude, and
+  each ring is drawn from the projection's own scale factors rather than measured off the map.
+  The coastlines are Natural Earth's 1:110m outline, cut where the chart ends. The equator is
+  the one line where the scale is 1, which is why the ring marked there is the smallest on the
+  chart.
+technique: [drafting]
+subject: [maps]
+lineage: [scientific-illustration]
+sources:
+  - kind: reference
+    topic: Tissot's indicatrix
+    url: https://en.wikipedia.org/wiki/Tissot%27s_indicatrix
+  - kind: reference
+    topic: Mercator projection
+    url: https://en.wikipedia.org/wiki/Mercator_projection
+  - kind: reference
+    topic: Equirectangular projection
+    url: https://en.wikipedia.org/wiki/Equirectangular_projection
+  - kind: data
+    topic: Natural Earth 1:110m coastline
+    url: https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-coastline/
+added: 2026-10-28
+model: vm/flash
+variants:
+  default:
+    label: Mercator
+  plate-carree:
+    label: Plate carrée
+    description: The plate carrée spaces meridians and parallels evenly, so it stretches east and west more away from the equator.
+    alt: Coastlines under an evenly spaced grid, ellipses at each crossing wider toward the poles, and one on the equator in color.
