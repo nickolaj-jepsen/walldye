@@ -1,0 +1,16 @@
+title: Sokoban room
+description: Sokoban translates to warehouse keeper, and its crates can only be pushed one at a time, never pulled.
+alt: An asymmetric stone room holds three crates parked on the left and a figure pushing a fourth crate onto a marked tile on the right.
+notes: |
+  Hiroyuki Imabayashi created *Sokoban* in 1981 and published the first commercial release through Thinking Rabbit in 1982. This room uses an original layout with three crates already seated on goals.
+technique: [pixel]
+subject: [games]
+lineage: [arcade-games]
+sources:
+  - kind: inspiration
+    title: Sokoban
+    author: Hiroyuki Imabayashi
+    year: 1982
+    url: https://en.wikipedia.org/wiki/Sokoban
+added: 2026-12-20
+model: gemini

@@ -1,0 +1,14 @@
+title: TCP state diagram
+description: RFC 793 defines eleven states for a TCP connection, starting and ending at a fictional closed state.
+alt: Eleven unlabeled boxes joined by right-angled arrows across a dotted grid, one thicker path linking left, lower-left, and widest central boxes.
+technique: [drafting]
+subject: [computing]
+lineage: [vintage-computers]
+sources:
+  - kind: reference
+    title: Transmission Control Protocol
+    author: Jon Postel
+    year: 1981
+    url: https://datatracker.ietf.org/doc/html/rfc793
+added: 2026-12-20
+model: gemini

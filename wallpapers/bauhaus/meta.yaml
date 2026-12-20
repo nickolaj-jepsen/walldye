@@ -1,8 +1,10 @@
 title: Bauhaus study
-description: Bauhaus students began with basic forms such as the circle and the square.
-alt: A large disc and a small one rest on a thin ground line; a tall rectangle covers the right half of the large disc.
-technique: [flat]
-subject: []
+description: The Bauhaus preliminary course taught basic geometric forms such as the circle and the square.
+alt: A large circle overlaps a vertical rectangle on a baseline, crossed by a narrow horizontal bar with a smaller circle to the left.
+notes: |
+  Every overlapping region is computed with boolean geometry rather than translucent fills. Orthogonal guide lines mark the circle tangents and vertical seam, while compass arcs and a connecting line tie the small disc to the main center.
+technique: [drafting]
+subject: [maths]
 lineage: [modernism]
 sources:
   - kind: reference

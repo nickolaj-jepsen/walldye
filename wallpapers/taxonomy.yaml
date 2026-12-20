@@ -42,3 +42,4 @@ lineage:
 models:
   claude-opus-5-5: Claude Opus 5.5
   vm/flash: Flash
+  gemini: Gemini

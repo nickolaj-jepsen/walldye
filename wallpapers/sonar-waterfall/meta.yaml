@@ -1,0 +1,15 @@
+title: Sonar waterfall
+description: Passive sonar plots bearing across and time down, so a passing vessel traces a curving track.
+alt: A speckled chart below a ticked scale holds faint narrow tracks and one curving diagonal track right of center beneath a short scale mark.
+technique: [dither, instrument]
+subject: [machines]
+lineage: []
+sources:
+  - kind: reference
+    topic: Sonar
+    url: https://en.wikipedia.org/wiki/Sonar
+  - kind: reference
+    topic: Target motion analysis
+    url: https://en.wikipedia.org/wiki/Target_motion_analysis
+added: 2026-12-20
+model: gemini

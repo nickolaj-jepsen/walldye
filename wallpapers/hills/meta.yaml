@@ -1,9 +1,13 @@
 title: Hills at sundown
-description: Six overlapping ridges of hills against a setting sun.
-alt: Overlapping ridges layered from a low horizon to the foreground, with a sun partly hidden behind the farthest one.
-technique: [flat]
+description: Scattered airlight lowers the contrast between distant hill ridges and the sky as viewing distance grows.
+alt: Six overlapping horizontal ridges step down from an open horizon, with a low sun partly hidden behind the farthest saddle right of center.
+notes: |
+  Distant ridges sit closest to the sky tone and closer ones step further away, using separate tone progressions on dark and light backgrounds. Contour lines trace each slope and sparse mist dots rest in the upper hollows.
+technique: [field]
 subject: [landscape]
 lineage: []
-sources: []
+sources:
+  - kind: reference
+    topic: Aerial perspective
 added: 2026-09-27
 model: claude-opus-5-5

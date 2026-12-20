@@ -1,0 +1,17 @@
+title: Regenerative receiver
+description: A regenerative receiver feeds signal from a triode's plate back into its tuned input coil to raise gain.
+alt: Right of center on a dotted grid, a radio schematic links antenna, coils, capacitors, triode, headphones and battery; the plate-to-coil loop is heavier.
+technique: [drafting]
+subject: [physics]
+lineage: [patent-drawings]
+sources:
+  - kind: reference
+    topic: Regenerative circuit
+    url: https://en.wikipedia.org/wiki/Regenerative_circuit
+  - kind: reference
+    title: Wireless Receiving System
+    author: Edwin Howard Armstrong
+    year: 1914
+    url: https://patents.google.com/patent/US1113149A
+added: 2026-12-20
+model: gemini

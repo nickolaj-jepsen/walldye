@@ -1,0 +1,19 @@
+title: Tidal atlas
+description: A tidal stream atlas charts hourly currents that speed up where a strait narrows between two headlands.
+alt: Slanted lines shade two headlands framing a contoured strait of curved feathered arrows pointing right; arrows in the narrows are longest with solid tips.
+notes: |
+  The strait uses layered noise with a deeper trough along the narrows. Current directions come from solving Laplace's equation for a stream function (a surface whose contour lines trace the paths of incompressible water) between the two shores, slowed inshore by shallow-water friction. Unlike printed Admiralty tidal stream atlases, it omits hourly labels, rate figures, and real coastlines.
+
+  Each arrow curves along the local flow, and its shaft length and tail feathers mark the speed tier.
+technique: [drafting, field]
+subject: [maps]
+lineage: [scientific-illustration]
+sources:
+  - kind: inspiration
+    topic: Admiralty tidal stream atlases
+    author: United Kingdom Hydrographic Office
+  - kind: reference
+    topic: Potential flow
+    url: https://en.wikipedia.org/wiki/Potential_flow
+added: 2026-12-20
+model: gemini

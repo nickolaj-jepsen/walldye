@@ -1,0 +1,19 @@
+title: Store dependency graph
+description: In a purely functional package store, each build output is keyed by a cryptographic hash of all its inputs.
+alt: Curved lines link small diamonds on the left through five columns of capsules to one ringed capsule on the right, tracing one thick path.
+notes: |
+  The layout models a directed acyclic build graph ordered by topological depth from source inputs to a single root closure, with each derivation built only from declared dependencies.
+technique: [drafting]
+subject: [computing]
+lineage: []
+sources:
+  - kind: reference
+    title: The Purely Functional Software Deployment Model
+    author: Eelco Dolstra
+    year: 2006
+    url: https://edolstra.github.io/pubs/phd-thesis.pdf
+  - kind: reference
+    topic: Nix (package manager)
+    url: https://en.wikipedia.org/wiki/Nix_(package_manager)
+added: 2026-12-20
+model: gemini

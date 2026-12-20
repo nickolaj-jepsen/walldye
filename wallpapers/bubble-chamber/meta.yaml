@@ -1,0 +1,11 @@
+title: Bubble chamber
+description: A uniform magnetic field bends charged particles through superheated liquid, and slower electrons spiral inward as they lose energy.
+alt: Dotted tracks cross faint plus marks; one splits into a pair, and an inward spiral branches off its upper arm right of center.
+technique: [line, stipple]
+subject: [physics]
+lineage: [scientific-illustration]
+sources:
+  - kind: reference
+    topic: Bubble chamber
+added: 2026-12-20
+model: gemini

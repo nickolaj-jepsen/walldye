@@ -1,10 +1,10 @@
 title: Pong, mid-rally
-description: The arcade Pong was built from logic chips, with no microprocessor.
-alt: Along a dotted path that bounces off the top wall, a square ball with a short trail heads from the left paddle toward the right.
+description: Each paddle in the original arcade Pong splits into eight segments that return the ball at different angles.
+alt: Inside a court split by a dashed net, a square ball with a shrinking trail bounces off the top wall between two paddles.
 notes: |
-  The ball leaves the wall at the angle it arrived, both measured from the normal, the line at a right angle to the wall. The drawing marks those angles at the point of contact.
+  The ball leaves the top wall at the same angle it arrives, measured from the line perpendicular to the wall. Each paddle divides into eight segments along its travel rail, matching the deflection zones of the 1972 arcade circuit.
 
-  The paddles, square ball and dashed center line come from Atari's *Pong* (1972). The bounce diagram is added.
+  The court frame, paddles, square ball and dashed center line come from Atari's *Pong* (1972). The construction grid, angle marks and rally path are added.
 technique: [flat]
 subject: [games]
 lineage: [arcade-games]

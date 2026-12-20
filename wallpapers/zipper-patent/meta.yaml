@@ -1,0 +1,20 @@
+title: Zipper patent
+description: Gideon Sundback's 1917 patent replaced hooks and eyes with identical interlocking scoops closed by a sliding channel.
+alt: Right of center, leader lines and an angle arc frame a zipper whose rows join at two solid teeth inside the slider.
+technique: [drafting, stipple]
+subject: [machines]
+lineage: [patent-drawings]
+sources:
+  - kind: inspiration
+    topic: Separable fastener (US Patent 1,219,881)
+    author: Gideon Sundback
+    year: 1917
+    url: https://patents.google.com/patent/US1219881A/en
+added: 2026-12-20
+model: gemini
+variants:
+  default:
+    label: With leader lines
+  undimensioned:
+    label: Without leader lines
+    alt: Right of center, a zipper without leader lines or angle arc shows two rows of teeth meeting at a solid pair inside the slider.

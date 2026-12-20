@@ -1,0 +1,11 @@
+title: Weave draft
+description: A four-part weaving draft combines threading, tie-up, and treadling grids to produce the finished cloth drawdown.
+alt: 'Four aligned grids sit right of center: narrow strips above and beside a diamond-patterned block containing one framed square repeat.'
+technique: [tiling, pixel]
+subject: [textile]
+lineage: []
+sources:
+  - kind: reference
+    topic: Weaving draft
+added: 2026-12-20
+model: gemini

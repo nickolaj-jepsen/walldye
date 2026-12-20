@@ -1,8 +1,8 @@
 title: Dune crest
-description: 'Wind pushes sand up a dune''s windward side and over the crest, where it slides down the slip face.'
-alt: A ridge line peaks near the center, with ripple lines over its left slope and an unmarked face falling away to the right.
+description: Sand blown up a dune's windward slope slides down the steeper slip face at the angle of repose.
+alt: A curved ridge peaks near the center, flanked by ripple lines on the left and a shaded slope with parallel downslope lines on the right.
 notes: |
-  The ripples trace a field that measures distance down from the crest. Their spacing widens further down the slope, and smooth noise bends them out of line. A second set, half a step apart, fills in only beside the brink, each reaching a different distance into the slope.
+  Ripples trace distance down from the crest, widening further downslope and bending with smooth noise. Half-step ripples interleave beside the brink, each ending at a different depth, while striations follow the curved brink down the shaded slip face.
 technique: [field]
 subject: [landscape]
 lineage: []

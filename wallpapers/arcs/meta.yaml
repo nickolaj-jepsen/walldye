@@ -1,9 +1,13 @@
 title: Nested arcs
-description: Five half-ring bands of equal width share one center and step outward from a half-disc.
-alt: Five half-rings of shrinking radius rise from the bottom edge, nested around a plain half-disc right of center.
-technique: [flat]
-subject: []
-lineage: []
-sources: []
+description: A semicircular protractor divides a half-turn into 180 degrees around a vertex on its straight edge.
+alt: Nested half-rings and radial ticks sit on the bottom edge right of center; one solid segment crosses the top of a ring, mostly left.
+notes: |
+  The outer scale marks every two degrees, with longer ticks at ten and thirty degrees and dots outside the thirty-degree lines. Two projection lines extend from the ends of the marked sector to the outer scale.
+technique: [drafting]
+subject: [maths]
+lineage: [modernism]
+sources:
+  - kind: reference
+    topic: Protractor
 added: 2026-09-27
 model: claude-opus-5-5

@@ -1,0 +1,11 @@
+title: Vortex street
+description: Fluid flowing past a cylinder sheds alternating spinning eddies that form a staggered double row downstream.
+alt: Flow lines run left to right past a hatched ring and two trailing curves on the lower left, curving around alternating loops downstream.
+technique: [field, simulation]
+subject: [physics]
+lineage: [scientific-illustration]
+sources:
+  - kind: reference
+    topic: Kármán vortex street
+added: 2026-12-20
+model: gemini

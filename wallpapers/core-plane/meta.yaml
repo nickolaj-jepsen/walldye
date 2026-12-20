@@ -1,10 +1,10 @@
 title: Core memory plane
-description: A core memory plane stores one bit per ferrite ring, as the direction of its magnetization.
-alt: Tilted rings on a grid of crossing wires fade outward from one row of eight near the center, where three rings have heavier outlines.
+description: Half-current X and Y wires intersect to flip one ferrite core, inducing a pulse along the diagonal sense wire.
+alt: Tilted beveled rings on a wire grid fade outward from the ring where a thicker horizontal, vertical and rising diagonal wire meet.
 notes: |
-  A read drives the selected core to zero, and a core that held a one flips and sends a pulse down the diagonal sense wire. The rings tilt in alternate directions to make room for those diagonals.
+  Each ferrite ring stores one bit as the direction of its magnetization. Sending half the switching current down one X wire and one Y wire flips only the ring where they meet, leaving every other ring on both lines unchanged.
 
-  In a real memory stack each plane holds one bit of every word, so a byte is spread over eight planes. Here it sits along one wire and holds 00101010.
+  The rings alternate tilt by forty-five degrees; along every other diagonal, a sense wire threads through the tilted rings. When a read flips a stored one to zero, the changing magnetic flux sends a pulse along that departing sense wire.
 technique: [tiling]
 subject: [computing]
 lineage: [vintage-computers]
