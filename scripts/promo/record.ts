@@ -1,7 +1,7 @@
 /**
  * Records the site's promo loop as `promo/walldye.mp4` (1920×1080), `.webp` and `.gif` (1280×720):
- * the downloaded wallpaper shrinks into its index plate, the index runs through a few themes and the
- * phone shape, the plate carries to its page (the site's own view transition), Download is pressed,
+ * the downloaded wallpaper shrinks into its index plate, the index runs through a few themes, two colors
+ * typed by hand and the phone shape, the plate carries to its page (the site's own view transition), Download is pressed,
  * and the file it saves recolors back to the first frame. Stills come from headless Chromium; the
  * cursor, the crossfades and the zooms between file and page are composited frame by frame, so every
  * run gives the same film.
@@ -55,15 +55,17 @@ const REST: [number, number] = [930, 168];
 const NEUTRAL: [number, number] = [2, 2];
 /** How far the detail page is scrolled, CSS px: lifts the Download line off the frame's bottom edge and leaves the plate clear of the sticky header. */
 const SCROLL = 46;
-/** The index's color row, in order; the last is the theme the rest of the film is in. */
+/** The index's color row, in order. */
 const INDEX_THEMES = [
   '[data-family="catppuccin"]',
   '[data-family="solarized"]',
   '[data-preset="nord"]',
-  '[data-family="rose-pine"]',
 ];
-/** The downloaded file's colors: the index's last theme, one more, then fireproof, the theme the index opens in and the film's first frame. */
-const FILE_THEMES = ['rose-pine', 'nord', 'fireproof'] as const;
+/** Typed into the picker over the index's last theme, which keeps its foreground; the rest of the film is in these colors. */
+const OWN = { bg: '#12261E', accent: '#F2C14E' };
+const OWN_TOKEN = '12261e-eceff4-f2c14e';
+/** The downloaded file's colors: the typed ones, one more, then fireproof, the theme the index opens in and the film's first frame. */
+const FILE_THEMES = [OWN_TOKEN, 'rose-pine', 'fireproof'] as const;
 
 type Rgb = Buffer;
 interface Rect {
@@ -490,6 +492,30 @@ class Film {
     for (let i = 1; i <= k; i++) await this.emit(mix(before, after, easeOut(i / k)), i < 2);
     this.still = after;
   }
+
+  /**
+   * Clicks the color field `sel` and types `color` over its text. The page hears of the whole color only: it
+   * would apply the first three digits as a short one, and typed at this pace it doesn't get to.
+   */
+  async type(sel: string, color: string): Promise<void> {
+    const field = this.page.locator(sel);
+    await this.press(sel, () => field.selectText(), { dx: 48, dy: 8 });
+    this.still = await this.capture('selected');
+    await this.hold(0.2);
+    for (let i = 1; i < color.length; i++) {
+      await field.evaluate(
+        (el, v) => {
+          (el as HTMLInputElement).value = v;
+        },
+        color.slice(0, i),
+      );
+      this.still = await this.capture(`typed-${i}`);
+      await this.hold(0.08);
+    }
+    await this.page.keyboard.type(color.slice(-1));
+    await this.settle();
+    await this.fadeTo(await this.capture('typed'), 0.25);
+  }
 }
 
 // ---- recording ---------------------------------------------------------------
@@ -611,7 +637,14 @@ async function record(browser: Browser, master: string, stills: string | null): 
     await film.click(`.themes button${sel}`, { label: sel.replace(/\W/g, '') });
     await film.hold(0.3);
   }
-  await film.hold(0.3);
+
+  // and any colors; the next click outside closes the picker
+  await film.click('.themes button[popovertarget="picker"]', { label: 'picker' });
+  await film.hold(0.15);
+  await film.type('#seed-bg', OWN.bg);
+  await film.hold(0.2);
+  await film.type('#seed-accent', OWN.accent);
+  await film.hold(0.6);
 
   // any screen: the site reflows at once, so a cut
   await film.click('label:has(> input[name=shape][value="9x19.5"])', {
