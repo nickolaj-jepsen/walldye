@@ -85,7 +85,7 @@ In every field:
 
 ## Licensing
 
-The library, the site and the tooling are GPL-3.0-or-later, except the Spleen glyphs in `walldye/_font.py` (BSD-2-Clause, Frederic Cambus) and the fonts in `src/assets/fonts/` (OFL-1.1). Each wallpaper folder, build output included, has its own license:
+The library, the site and the tooling are GPL-3.0-or-later, except the Spleen glyphs in `walldye/_font.py` (BSD-2-Clause, Frederic Cambus) and the fonts inside the packed design system in `vendor/` (OFL-1.1). Each wallpaper folder, build output included, has its own license:
 
 - A piece a model made is CC0-1.0 and may leave out `license:`.
 - A human-made piece, and any piece with a `recreation` source, sets `license:` to an SPDX id. A recreation of a work under an attribution license takes that license: nixos-logo, after the CC BY 4.0 NixOS logo, is CC-BY-4.0.

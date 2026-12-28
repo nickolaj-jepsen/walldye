@@ -1,9 +1,7 @@
 // @ts-check
 import { rmSync } from 'node:fs';
 import sitemap from '@astrojs/sitemap';
-import { defineConfig, fontProviders } from 'astro/config';
-
-const fonts = './src/assets/fonts';
+import { defineConfig } from 'astro/config';
 
 /**
  * Empties `<outDir>/t/` before a build. Astro 7.3's emptyDir skips any top-level entry named ".", "g", "i"
@@ -33,31 +31,6 @@ export default defineConfig({
   trailingSlash: 'never',
   integrations: [cleanTemplates(), sitemap()],
   devToolbar: { enabled: false },
-  fonts: [
-    {
-      provider: fontProviders.local(),
-      name: 'EB Garamond',
-      cssVariable: '--serif',
-      fallbacks: ['Garamond', 'Times New Roman', 'serif'],
-      display: 'swap',
-      options: {
-        variants: [
-          { src: [`${fonts}/eb-garamond-roman.woff2`], weight: '400 800', style: 'normal' },
-          { src: [`${fonts}/eb-garamond-italic.woff2`], weight: '400 800', style: 'italic' },
-        ],
-      },
-    },
-    {
-      provider: fontProviders.local(),
-      name: 'Walldye Mono',
-      cssVariable: '--mono',
-      fallbacks: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
-      display: 'swap',
-      options: {
-        variants: [{ src: [`${fonts}/walldye-mono.woff2`], weight: '400 700', style: 'normal' }],
-      },
-    },
-  ],
   vite: {
     // The export rasterizer runs in a module Worker that imports resvg-wasm.
     worker: { format: 'es' },
