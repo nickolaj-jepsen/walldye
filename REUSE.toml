@@ -3,6 +3,15 @@
 version = 1
 
 [[annotations]]
+path = "vendor/fireproofed-design-*.tgz"
+SPDX-FileCopyrightText = [
+  "Nickolaj Jepsen (Fireproof)",
+  "Google Inc. (Source Serif 4, inside it)",
+  "Renzhi Li, Ahmed Hatem and Anomaly (Open Mono, inside it)",
+]
+SPDX-License-Identifier = "GPL-3.0-or-later AND OFL-1.1"
+
+[[annotations]]
 path = "wallpapers/star-chart/data/*.json"
 SPDX-FileCopyrightText = "2015 Olaf Frohn (d3-celestial)"
 SPDX-License-Identifier = "BSD-3-Clause"

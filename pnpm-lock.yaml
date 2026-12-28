@@ -112,6 +112,9 @@ importers:
       '@astrojs/sitemap':
         specifier: ^3.7.4
         version: 3.7.4
+      '@fireproofed/design':
+        specifier: file:vendor/fireproofed-design-0.0.1-b6e47f7.tgz
+        version: file:vendor/fireproofed-design-0.0.1-b6e47f7.tgz(astro@7.3.5(@types/node@24.19.0)(tsx@4.23.15)(yaml@2.9.1))
       '@resvg/resvg-wasm':
         specifier: 2.6.2
         version: 2.6.2
@@ -597,6 +600,19 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fireproofed/design@file:vendor/fireproofed-design-0.0.1-b6e47f7.tgz':
+    resolution: {integrity: sha512-8GF5DObm+jIzrEzsze0AFc2yfBpvDZnxto6AZ2jz5fmC5eOFeLtW9+8BmSHOIoMct1U4Qi57FgOyPFxkkfhWNg==, tarball: file:vendor/fireproofed-design-0.0.1-b6e47f7.tgz}
+    version: 0.0.1
+    engines: {node: '>=22'}
+    peerDependencies:
+      astro: ^7
+      react: ^19
+    peerDependenciesMeta:
+      astro:
+        optional: true
+      react:
+        optional: true
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2433,6 +2449,10 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@fireproofed/design@file:vendor/fireproofed-design-0.0.1-b6e47f7.tgz(astro@7.3.5(@types/node@24.19.0)(tsx@4.23.15)(yaml@2.9.1))':
+    optionalDependencies:
+      astro: 7.3.5(@types/node@24.19.0)(tsx@4.23.15)(yaml@2.9.1)
 
   '@img/colour@1.1.0': {}
 

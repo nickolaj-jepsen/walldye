@@ -23,11 +23,11 @@
     "lint": "biome check",
     "format": "biome check --write",
     "test": "vitest run",
-    "fonts": "uv run scripts/fonts/subset.py",
     "promo": "node scripts/promo/record.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
+    "@fireproofed/design": "file:vendor/fireproofed-design-0.0.1-b6e47f7.tgz",
     "@resvg/resvg-wasm": "2.6.2",
     "astro": "^7.3.5",
     "fast-png": "^8.0.0",
