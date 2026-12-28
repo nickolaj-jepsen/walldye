@@ -5,7 +5,7 @@ import type { APIRoute, GetStaticPaths } from 'astro';
 import sharp from 'sharp';
 import { CANVAS } from '../../lib/content';
 import { cropBox, focusPosition } from '../../lib/shape';
-import { FIREPROOF } from '../../lib/theme';
+import { PRESETS } from '../../lib/theme';
 
 const W = 1200;
 const H = 630;
@@ -27,7 +27,7 @@ export const GET: APIRoute = async ({ props }) => {
   const jpeg = await sharp(await readFile(resolve(props.path as string)))
     .resize(W, scaledH)
     .extract({ left: 0, top, width: W, height: H })
-    .flatten({ background: FIREPROOF.bg })
+    .flatten({ background: PRESETS.fireproof.bg })
     .jpeg({ quality: 85, mozjpeg: true })
     .toBuffer();
   return new Response(new Uint8Array(jpeg), { headers: { 'Content-Type': 'image/jpeg' } });

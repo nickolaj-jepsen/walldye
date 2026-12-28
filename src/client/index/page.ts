@@ -4,7 +4,7 @@
 import { aspectLabel, isSortOrder, type SortOrder } from '../../lib/content';
 import { formParams, must, replaceAddress } from '../dom';
 import { plateGrid } from '../grid';
-import { deviceAspect, WIDE_QUERY } from '../screen';
+import { deviceAspect } from '../screen';
 import {
   countFor,
   type Filterable,
@@ -41,10 +41,10 @@ const boxes = [...form.querySelectorAll<HTMLInputElement>('input[type=checkbox]'
 const sorts = [...form.querySelectorAll<HTMLInputElement>('input[name=sort]')];
 const shapes = [...form.querySelectorAll<HTMLInputElement>('input[name=shape]')];
 const status = must('#result-count');
-const summary = must('.filter > summary .state');
+const shownCount = must('.shown', status);
+const summary = must('.filter .state');
 const details = must<HTMLDetailsElement>('details.filter');
 const showResults = must<HTMLButtonElement>('#show-results', details);
-const noun = items.length === 1 ? 'wallpaper' : 'wallpapers';
 // The server checks the build's first order.
 const firstSort = sorts.find((r) => r.defaultChecked)?.value;
 const defaults: FilterDefaults = {
@@ -75,14 +75,14 @@ function apply(): void {
   }
   for (const b of boxes) {
     const n = String(countFor(items, s, b.name, b.value));
-    const count = b.closest('label')?.querySelector('.count');
+    const count = b.closest('label')?.querySelector('.fp-checkbox-count');
     if (count && count.textContent !== n) count.textContent = n;
     b.disabled = n === '0' && !b.checked;
   }
   const total = items.length;
-  const text = shown === total ? `${total} ${noun}` : `${shown} of ${total} ${noun}`;
+  const text = shown === total ? `${total}` : `${shown} of ${total}`;
   // Rewriting an unchanged live region can re-announce it.
-  if (status.textContent !== text) status.textContent = text;
+  if (shownCount.textContent !== text) shownCount.textContent = text;
   showResults.textContent = `Show ${shown} ${shown === 1 ? 'wallpaper' : 'wallpapers'}`;
   const needle = s.q.trim();
   const checked = boxes.filter((b) => b.checked);
@@ -114,21 +114,19 @@ form.addEventListener('change', apply);
 // `reset` fires before the controls are reset. A reset clears the filters; the shape is kept.
 form.addEventListener('reset', () => {
   const shape = shapes.find((r) => r.checked);
+  // The button goes away with what it cleared.
+  const focused = document.activeElement?.matches('.clear');
   setTimeout(() => {
     if (shape) shape.checked = true;
     apply();
+    if (focused) (search.checkVisibility() ? search : must('summary', details)).focus();
   });
 });
 
-// Phones: close the filter and scroll its summary to the top.
+// Where the filter folds, close it and scroll its summary to the top.
 showResults.addEventListener('click', () => {
   details.open = false;
   const toggle = must('summary', details);
   toggle.focus({ preventScroll: true });
-  toggle.scrollIntoView({ block: 'start' });
-});
-
-const wide = matchMedia(WIDE_QUERY);
-wide.addEventListener('change', () => {
-  details.open = wide.matches;
+  toggle.scrollIntoView({ block: 'nearest' });
 });

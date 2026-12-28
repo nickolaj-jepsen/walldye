@@ -1,8 +1,7 @@
 /**
- * The inline <head> script that carries a piece's plate between a grid and
- * its page as a cross-document view transition. Only that one plate is named, since the browser
- * captures every named element; any other navigation skips the transition. It must run before the
- * first render, when pagereveal fires.
+ * The inline <head> script that carries a piece's plate between a grid and its page, on top of the fade
+ * between pages that Fireproof's masthead brings. Only that one plate is named, since the browser captures
+ * every named element. It must run before the first render, when pagereveal fires.
  */
 
 let named: HTMLElement | null = null;
@@ -26,7 +25,6 @@ function carry(vt: ViewTransition | null, from?: string | null, to?: string | nu
       )
     : null;
   if (named) named.style.viewTransitionName = 'plate';
-  else vt.skipTransition();
 }
 
 addEventListener('pageswap', (e) =>

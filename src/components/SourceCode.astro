@@ -1,6 +1,10 @@
 ---
-/** The "Source code" appendix, closed at first: design.py through Shiki, a Copy button, and the run command. */
-import { highlightDesign } from '../server/highlight';
+/** The "Source code" part: how to run the wallpaper's design.py, and the listing, closed at first. */
+import Code from '@fireproofed/design/astro/Code.astro';
+import Command from '@fireproofed/design/astro/Command.astro';
+import Details from '@fireproofed/design/astro/Details.astro';
+import Section from '@fireproofed/design/astro/Section.astro';
+import { highlight } from '../server/highlight';
 import { DEFAULT_PRESET } from '../lib/presets';
 import { lineCount, type Piece } from '../lib/content';
 
@@ -8,33 +12,55 @@ interface Props {
   piece: Piece;
 }
 const { piece: p } = Astro.props;
-const listing = p.script === null ? '' : await highlightDesign(p.script);
 const token = DEFAULT_PRESET.name;
+const file = `wallpapers/${p.slug}/design.py`;
 ---
 
-<details class="appendix">
-  <summary><h2 id="appendix-h">Source code</h2></summary>
+<Section id="source-code" title="Source code">
   {
     p.script === null ? (
       <p class="lost">The script for this wallpaper has been lost.</p>
     ) : (
       <Fragment>
-        <p class="listing-head"><span><span class="mono path">wallpapers/<wbr />{p.slug}/<wbr />design.py</span>, <span class="nowrap">{lineCount(p.script)} lines</span></span><button type="button" class="textbtn" data-action="copy-source">Copy</button></p>
-        <div class="listing">
-          <Fragment set:html={listing} />
-          <template id="raw-source">{p.script}</template>
-        </div>
+        {/* `marks` makes an element of each line, which the numbers count. */}
+        <Details summary={`design.py, ${lineCount(p.script)} lines`}>
+          <Code class="listing" name={file} aria-label="design.py source" copy copyLabel="Copy the source code" lang="python" code={p.script.trimEnd()} highlight={highlight} marks={{}} />
+        </Details>
         <div class="run">
-          <h3 class="sc">Run it yourself</h3>
-          <pre tabindex="0" role="region" aria-label="Run command"><code><span class="cmd"><span class="prompt">$ </span>git clone https://github.com/nickolaj-jepsen/walldye &amp;&amp; cd walldye</span><span class="cmd"><span class="prompt">$ </span><span id="run-render" data-slug={p.slug}>{`uv run walldye render ${p.slug} --theme ${token} -o ${p.slug}-${token}-16x9.svg`}</span></span></code></pre>
+          <h3>Run it yourself</h3>
+          <Command command="git clone https://github.com/nickolaj-jepsen/walldye && cd walldye" copyLabel="Copy the clone command" />
+          <Command id="run-render" command={`uv run walldye render ${p.slug} --theme ${token} -o ${p.slug}-${token}-16x9.svg`} copyLabel="Copy the render command" />
         </div>
       </Fragment>
     )
   }
-</details>
+</Section>
 
 <style>
   .lost {
-    color: var(--text-2);
+    color: var(--fp-text-soft);
+  }
+  .run {
+    display: grid;
+    gap: var(--fp-space-2);
+    margin-block-start: var(--fp-space-5);
+  }
+  h3 {
+    color: var(--fp-text-strong);
+    font-size: var(--fp-size-ui);
+    font-weight: var(--fp-weight-strong);
+    line-height: var(--fp-line-ui);
+  }
+  .listing :global(code) {
+    counter-reset: line;
+  }
+  .listing :global(.fp-code-line)::before {
+    counter-increment: line;
+    content: counter(line) / '';
+    display: inline-block;
+    width: 3ch;
+    margin-inline-end: 2ch;
+    color: var(--fp-text-quiet);
+    text-align: end;
   }
 </style>

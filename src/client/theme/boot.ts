@@ -1,7 +1,7 @@
 /**
  * The inline <head> script (inlineScript bundles it): applies the visitor's theme before
  * first paint and again whenever it may have changed (followChanges). On any failure the page keeps
- * site.css's no-JS theme.
+ * Fireproof's own two themes, as without JavaScript.
  */
 
 import { applyTheme, followChanges, resolveTheme, takeSharedParam } from './store';

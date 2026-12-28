@@ -3,7 +3,7 @@
  * rows and both Download summaries), shared by the page module and the panel boot so the first paint
  * already shows the start state.
  */
-import { type Aspect, DEFAULT_VARIANT, FORMATS } from '../../lib/content';
+import { type Aspect, DEFAULT_VARIANT, EXPORT_SIZES, FORMATS } from '../../lib/content';
 import { nearestAspect, withinLimits } from '../../lib/shape';
 import { must } from '../dom';
 import { exportAspect, screenPx } from '../screen';
@@ -52,12 +52,15 @@ export function panelParts() {
     must<HTMLButtonElement>('#download'),
     must<HTMLButtonElement>('#quick-download'),
   ];
-  const summary = (part: string) => buttons.map((btn) => must(`[data-part=${part}]`, btn));
+  // Each Download says what it makes: in the button, or beside it.
+  const summary = (part: string) => [
+    ...document.querySelectorAll<HTMLElement>(`[data-part=${part}]`),
+  ];
   return {
     panel,
     buttons,
     aspectRadios,
-    native: new Set(aspectRadios.filter((r) => r.hasAttribute('data-native')).map((r) => r.value)),
+    native: new Set((panel.dataset.native ?? '16:9').split(' ')),
     sizes: [...must('#sizes').querySelectorAll('label')].map((label) => ({
       label,
       input: must<HTMLInputElement>('input', label),
@@ -79,10 +82,11 @@ export function formatOf(p: PanelParts): Format {
 /** Renders the Shape and Size rows and the Download summaries for `s`. */
 export function renderPanel(p: PanelParts, s: DetailState): void {
   for (const r of p.aspectRadios) r.checked = r.value === s.aspect;
+  p.panel.toggleAttribute('data-cropped', !p.native.has(s.aspect));
 
   let limited = false;
   for (const { label, input } of p.sizes) {
-    const offered = input.value === 'screen' || label.dataset.aspect === s.aspect;
+    const offered = input.value === 'screen' || EXPORT_SIZES[s.aspect].includes(input.value);
     const ok = allowed(input.value);
     label.hidden = !offered;
     input.disabled = !offered || !ok;

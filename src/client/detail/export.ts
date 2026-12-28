@@ -49,7 +49,7 @@ export interface ExportPage {
 /** Wires the Download buttons of `page` and, once the panel or a button is seen, the rasterizer and the WebP check. */
 export function setUpExport(page: ExportPage): void {
   const { panel, buttons, error, formatRadios, formatHint } = page;
-  const title = document.querySelector('.label h1')?.textContent?.trim() ?? page.slug;
+  const title = document.querySelector('.fp-intro-title')?.textContent?.trim() ?? page.slug;
   const license = panel.dataset.license ?? '';
   // "walldye.com/<slug>" from the canonical URL, so previews and local builds name the real site.
   const href =
@@ -61,7 +61,7 @@ export function setUpExport(page: ExportPage): void {
     for (const btn of buttons) {
       if (on) btn.setAttribute('aria-busy', 'true');
       else btn.removeAttribute('aria-busy');
-      must('.k', btn).textContent = on ? 'Preparing…' : 'Download';
+      must('[data-label], .fp-action-label', btn).textContent = on ? 'Preparing…' : 'Download';
     }
   };
 

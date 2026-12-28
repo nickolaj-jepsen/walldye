@@ -1,8 +1,18 @@
 ---
 /**
- * The detail page's controls column, rendered for the default version, preset, size and format
- * at 16:9; the client keeps it in step.
+ * The detail page's controls, rendered for the default version, preset, size and format at 16:9; the
+ * client keeps them in step.
  */
+import Button from '@fireproofed/design/astro/Button.astro';
+import CopyButton from '@fireproofed/design/astro/CopyButton.astro';
+import Fact from '@fireproofed/design/astro/Fact.astro';
+import Facts from '@fireproofed/design/astro/Facts.astro';
+import FieldGroup from '@fireproofed/design/astro/FieldGroup.astro';
+import Row from '@fireproofed/design/astro/Row.astro';
+import Section from '@fireproofed/design/astro/Section.astro';
+import Segmented from '@fireproofed/design/astro/Segmented.astro';
+import Slider from '@fireproofed/design/astro/Slider.astro';
+import Swatches from '@fireproofed/design/astro/Swatches.astro';
 import { DEFAULT_PRESET } from '../lib/presets';
 import DownloadSummary from './DownloadSummary.astro';
 import { DEFAULT_FORMAT, DEFAULT_SIZE_INDEX, DEFAULT_VARIANT, EXPORT_SIZES, FORMATS, SITE_ASPECTS, downloadName, type Piece } from '../lib/content';
@@ -12,101 +22,174 @@ interface Props {
 }
 const { piece: p } = Astro.props;
 const seeds = [
-  { seed: 'bg', value: DEFAULT_PRESET.bg, role: 'background' },
-  { seed: 'fg', value: DEFAULT_PRESET.fg, role: 'foreground' },
-  { seed: 'accent', value: DEFAULT_PRESET.accent, role: 'accent' },
+  { seed: 'bg', value: DEFAULT_PRESET.bg, role: 'Background' },
+  { seed: 'fg', value: DEFAULT_PRESET.fg, role: 'Foreground' },
+  { seed: 'accent', value: DEFAULT_PRESET.accent, role: 'Accent' },
 ] as const;
-// Every shape's sizes; the client shows the chosen shape's.
-const sizes = SITE_ASPECTS.flatMap((aspect) => EXPORT_SIZES[aspect].map((value) => ({ aspect, value })));
+// Every shape's sizes; the panel boot leaves the chosen shape's.
+const sizes = [
+  ...SITE_ASPECTS.flatMap((aspect) => EXPORT_SIZES[aspect].map((value) => ({ value, label: value.replace('x', '×') }))),
+  { value: 'screen', label: 'your screen' },
+];
 const size = EXPORT_SIZES['16:9'][DEFAULT_SIZE_INDEX];
 const format = FORMATS.find((f) => f.value === DEFAULT_FORMAT)!;
 const file = downloadName(p.slug, DEFAULT_VARIANT, DEFAULT_PRESET.name, format, size, '16:9', false);
 ---
 
-<section class="controls" aria-label={p.versions.length ? 'Versions, export and colors' : 'Export and colors'}>
-  {
-    p.versions.length > 0 && (
-      <section aria-labelledby="versions-h">
-        <h2 id="versions-h" class="sc">Versions</h2>
-        <div class="seg versions" id="versions" role="radiogroup" aria-labelledby="versions-h">
-          {p.versions.map((v) => <label><input type="radio" name="v" value={v.name} checked={v.name === DEFAULT_VARIANT} /><span>{v.label}</span><span class="plate thumb" data-version={v.name} aria-hidden="true" /></label>)}
-        </div>
-      </section>
-    )
-  }
-  <section id="export" aria-labelledby="export-h" data-license={p.resolvedLicense}>
-    <h2 id="export-h" class="sc">Export</h2>
-    <div class="row"><span class="k">Shape</span><div class="seg" role="radiogroup" aria-label="Shape">{SITE_ASPECTS.map((a) => <label><input type="radio" name="asp" value={a} data-native={p.aspects.includes(a) ? '' : undefined} checked={a === '16:9'} /><span><span class="mono">{a}</span></span></label>)}</div><span class="sub hint" id="shape-hint">cropped from <span class="mono">16:9</span></span></div>
+{
+  p.versions.length > 0 && (
+    <Section id="versions" title="Versions">
+      <div class="versions" role="radiogroup" aria-labelledby="versions-title">
+        {p.versions.map((v) => <label><input type="radio" name="v" value={v.name} checked={v.name === DEFAULT_VARIANT} /><span class="plate thumb" data-version={v.name} aria-hidden="true" /><span class="name">{v.label}</span></label>)}
+      </div>
+    </Section>
+  )
+}
+<Section id="export" title="Export" data-license={p.resolvedLicense} data-native={p.aspects.join(' ')}>
+  <FieldGroup layout="row" labelWidth="5rem">
+    {/* A hint that isn't true now is hidden inside its line, or a screen reader would still say it. */}
+    <Segmented label="Shape" name="asp" options={SITE_ASPECTS} value="16:9">
+      <span slot="hint" id="shape-hint">Cropped from 16:9.</span>
+    </Segmented>
     {
       p.motif && (
-        <div id="motif-rows">
-          <div class="row center"><span class="k">Across</span><div class="pair"><input class="range" id="place-x" type="range" min="0" max="1920" step="1" value="960" aria-label="Across" /><button type="button" class="textbtn" id="place-cx" aria-label="Center across" hidden>Center</button></div></div>
-          <div class="row center"><span class="k">Down</span><div class="pair"><input class="range" id="place-y" type="range" min="0" max="1080" step="1" value="540" aria-label="Down" /><button type="button" class="textbtn" id="place-cy" aria-label="Center down" hidden>Center</button></div></div>
-          <div class="row center"><span class="k">Scale</span><div class="pair"><input class="range" id="place-k" type="range" min="50" max="200" step="1" value="100" aria-label="Scale" /><button type="button" class="textbtn" id="place-reset" hidden>Reset</button></div></div>
+        <div id="motif-rows" class="motif-rows">
+          <label for="place-x">Across</label><Slider id="place-x" min="0" max="1920" step="1" value="960" /><Button variant="underline" id="place-cx" aria-label="Center across" hidden>Center</Button>
+          <label for="place-y">Down</label><Slider id="place-y" min="0" max="1080" step="1" value="540" /><Button variant="underline" id="place-cy" aria-label="Center down" hidden>Center</Button>
+          <label for="place-k">Scale</label><Slider id="place-k" min="50" max="200" step="1" value="100" /><Button variant="underline" id="place-reset" hidden>Reset</Button>
         </div>
       )
     }
-    <div class="row center" id="crop-row"><span class="k">Crop</span><div><span class="plate crop-map" aria-hidden="true"><span class="crop"><span class="handle"></span></span></span><input class="range" id="crop" type="range" min="0" max="1" step="0.001" value="0.5" aria-label="Crop position" /></div></div>
-    <div class="row"><span class="k">Size</span><div class="seg" id="sizes" role="radiogroup" aria-label="Size">{sizes.map((s) => <label data-aspect={s.aspect} hidden={s.aspect !== '16:9'}><input type="radio" name="size" value={s.value} checked={s.value === size} disabled={s.aspect !== '16:9'} /><span><span class="mono">{s.value.replace('x', '×')}</span></span></label>)}<label><input type="radio" name="size" value="screen" /><span>your screen</span></label></div><span class="sub hint" id="size-limit" hidden>This browser can’t draw a file that large.</span><span class="sub hint lnum" id="cell-note" hidden></span></div>
-    <div class="row"><span class="k">Format</span><div class="seg" role="radiogroup" aria-label="Format">{FORMATS.map((f) => <label><input type="radio" name="fmt" value={f.value} checked={f === format} /><span>{f.label}</span></label>)}</div><span class="sub hint" id="format-hint" hidden>This browser can’t make WebP files.</span></div>
-    <button type="button" class="download row" id="download" title={file}><span class="k">Download</span><DownloadSummary format={format.label} size={size.replace('x', '×')} /></button>
-    <p class="row" aria-live="polite"><span class="sub msg err" id="export-error"></span></p>
-  </section>
-
-  <section aria-labelledby="theme-h">
-    <h2 id="theme-h" class="sc">Colors</h2>
-    <ul class="seedlist">
-      {seeds.map((s) => <li><span class="chip" style={`--c:var(--seed-${s.seed})`} /><span class="mono" data-seed={s.seed}>{s.value}</span><span class="role">{s.role}</span></li>)}
-    </ul>
-    <p class="actions"><button type="button" class="textbtn" popovertarget="picker">Change</button><button type="button" class="textbtn" data-action="copy-link">Copy link</button></p>
-  </section>
-</section>
+    <span class="plate crop-map" aria-hidden="true"><span class="crop"><span class="handle"></span></span></span>
+    <Slider id="crop" label="Crop" class="crop-row" min="0" max="1" step="0.001" value="0.5" />
+    <Segmented id="sizes" label="Size" name="size" options={sizes} value={size}>
+      <Fragment slot="hint"><span id="size-limit" hidden>This browser can’t draw a file that large.</span> <span id="cell-note" hidden></span></Fragment>
+    </Segmented>
+    <Segmented label="Format" name="fmt" options={FORMATS.map((f) => ({ value: f.value, label: f.label }))} value={format.value}>
+      <span slot="hint" id="format-hint" hidden>This browser can’t make WebP files.</span>
+    </Segmented>
+  </FieldGroup>
+  <Row class="download">
+    <Button variant="primary" icon="download" id="download" title={file} aria-describedby="download-what"><span data-label>Download</span></Button>
+    <span id="download-what" class="what"><DownloadSummary format={format.label} size={size.replace('x', '×')} /></span>
+  </Row>
+  <p class="fp-field-error" id="export-error" aria-live="polite"></p>
+</Section>
+<Section id="colors" title="Colors">
+  <Facts layout="columns" class="seedlist">
+    {seeds.map((s) => <Fact label={s.role} mono><Swatches colors={[`var(--seed-${s.seed})`]} /> <span data-seed={s.seed}>{s.value}</span></Fact>)}
+  </Facts>
+  <Row gap="wide">
+    <Button variant="underline" popovertarget="picker">Change</Button>
+    <CopyButton value="" data-copy-link done="Link copied">Copy link</CopyButton>
+  </Row>
+</Section>
 
 <style>
-  /* Each version's picture over its name, a row of them. */
+  .what {
+    color: var(--fp-text-soft);
+    font-family: var(--fp-mono);
+    font-size: var(--fp-size-label);
+    font-variant-ligatures: none;
+  }
+  /* Not hidden: a live region has to be there before its text is, and a field reads a hidden hint out. Out of the flow, an
+     empty line takes no room. */
+  #export-error:empty,
+  #export:not([data-cropped]) :global(.fp-field-hint:has(> #shape-hint)),
+  #export :global(.fp-field-hint:not(:has(> :not([hidden])))) {
+    position: absolute;
+  }
+  #export:not([data-cropped]) #shape-hint {
+    display: none;
+  }
+  :global(.download) {
+    margin-block-start: var(--fp-space-4);
+  }
+
+  /* Each version's picture over its name, as the small pictures of a gallery. */
   .versions {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
-    column-gap: calc(2 * var(--u));
-    row-gap: var(--u);
+    gap: var(--fp-space-3);
   }
-  /* Reversed so the name comes first to assistive tech; flex-end packs from the top, so a name that wraps leaves the pictures level. */
   .versions label {
-    display: flex;
-    flex-direction: column-reverse;
-    justify-content: flex-end;
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    color: var(--fp-text-soft);
+    font-family: var(--fp-mono);
+    font-size: var(--fp-size-label);
+    font-variant-ligatures: none;
+    line-height: var(--fp-line-label);
+    cursor: pointer;
   }
-  .versions .thumb {
-    margin-top: var(--u);
+  .versions label::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: var(--fp-hair) solid var(--fp-rule);
+    pointer-events: none;
+    transition: border-color var(--fp-fade);
   }
+  .versions input {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: inherit;
+  }
+  .versions .name {
+    padding: var(--fp-space-1) var(--fp-space-2);
+    border-block-start: var(--fp-hair) solid var(--fp-rule);
+  }
+  .versions label:hover {
+    color: var(--fp-text-strong);
+  }
+  .versions label:has(input:checked) {
+    color: var(--fp-text-strong);
+  }
+  .versions label:has(input:checked)::after {
+    border: var(--fp-mark) solid var(--fp-accent-ink);
+  }
+  .versions label:has(input:focus-visible) {
+    outline: var(--fp-mark) solid var(--fp-focus);
+    outline-offset: var(--fp-mark);
+  }
+
+  /* A range and its button. The button's column is fixed, so the range keeps its width when the button hides. */
+  .motif-rows {
+    display: grid;
+    grid-template-columns: var(--fp-field-label, 5rem) minmax(0, 1fr) 4rem;
+    column-gap: var(--fp-space-4);
+    align-items: center;
+    padding-block: var(--fp-space-2);
+    font-size: var(--fp-size-ui);
+    line-height: var(--fp-line-ui);
+  }
+  .motif-rows label {
+    grid-column: 1;
+    color: var(--fp-text-strong);
+    font-weight: var(--fp-weight-strong);
+  }
+  .motif-rows :global(.fp-slider) {
+    grid-column: 2;
+  }
+  .motif-rows :global(.fp-button) {
+    grid-column: 3;
+    justify-self: end;
+  }
+
   /* The 16:9 picture with the crop window, shown where the plate above shows the crop itself (phones, tall shapes). */
   .crop-map {
     display: none;
     overflow: hidden;
-    margin-top: var(--u);
+    margin-block-start: var(--fp-space-4);
   }
   @media (max-width: 60rem) {
-    :global(.spread[data-tall] ~ .below) .crop-map {
+    :global(.detail:has(.spread[data-tall]) #export[data-cropped]) .crop-map {
       display: block;
     }
-    /* The label sits beside the range, under the picture. */
-    :global(.spread[data-tall] ~ .below) #crop-row {
-      align-items: end;
-    }
-  }
-  /* A range and its button; the button's track is fixed, so the range keeps its width when the button hides. */
-  .pair {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) calc(7 * var(--u));
-    column-gap: calc(2 * var(--u));
-    align-items: center;
-  }
-  /* A format or size the browser cannot make (the client disables it) fades to the guarded --text-dim. */
-  .seg :global(input:disabled + span) {
-    color: var(--text-dim);
-    cursor: default;
-  }
-  .seg :global(label:has(input:disabled)) {
-    cursor: default;
   }
 </style>

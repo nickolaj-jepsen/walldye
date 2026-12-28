@@ -29,7 +29,6 @@ import {
   renderCommand,
 } from '../../lib/shape';
 import { regimeOf, type Seeds, tokenOf } from '../../lib/theme';
-import { copyText, flash } from '../clipboard';
 import { must, readJson, replaceAddress } from '../dom';
 import { plateGrid } from '../grid';
 import { getSlots, keepShowing, keyedShow, type PlateData, plateData, recolored } from '../plates';
@@ -72,8 +71,7 @@ const placeCenter = {
   y: document.getElementById('place-cy'),
 };
 // Pieces with a script only.
-const runRender = document.getElementById('run-render');
-const copySource = document.querySelector<HTMLElement>('[data-action=copy-source]');
+const runRender = document.querySelector('#run-render code');
 
 const slug = plate.dataset.plate ?? '';
 const screenAspect = nearestAspect(...screenPx());
@@ -547,14 +545,7 @@ document.addEventListener('keydown', (e) => {
   if (e.defaultPrevented || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
   if (document.getElementById('picker')?.matches(':popover-open')) return;
   const target = e.target instanceof Element ? e.target : null;
-  if (target?.closest('input, textarea, select, [role=slider], [role=region]')) return;
+  if (target?.closest('input, textarea, select, [role=slider], pre')) return;
   if (target instanceof HTMLElement && target.isContentEditable) return;
   if (e.key === 'f' || e.key === 'F') toggleFullscreen();
-});
-
-// ---- source code ----
-
-copySource?.addEventListener('click', async () => {
-  const raw = document.getElementById('raw-source') as HTMLTemplateElement | null;
-  if (raw && (await copyText(raw.content.textContent ?? ''))) flash(copySource, 'Copied');
 });

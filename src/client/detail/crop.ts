@@ -9,13 +9,11 @@ export function placeCrop(win: HTMLElement, shape: ExportShape): void {
   const offset = shape.t * (1 - span);
   const axis = cropAxis(shape.aspect);
   win.dataset.axis = axis;
-  // Heights are fractions of the picture's (site.css .plate::after), not the plate's, which ends in a 0-7px rounding strip.
-  const tall = (f: number) => `calc(${f} * 100cqw / var(--ratio))`;
   Object.assign(
     win.style,
     axis === 'x'
-      ? { left: `${offset * 100}%`, width: `${span * 100}%`, top: '0', height: tall(1) }
-      : { left: '0', width: '100%', top: tall(offset), height: tall(span) },
+      ? { left: `${offset * 100}%`, width: `${span * 100}%`, top: '0', height: '100%' }
+      : { left: '0', width: '100%', top: `${offset * 100}%`, height: `${span * 100}%` },
   );
 }
 

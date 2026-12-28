@@ -1,0 +1,26 @@
+---
+/** Says that the page is in a theme somebody shared. Shown while <html> has `data-shared`, which the theme boot sets before first paint. */
+import Button from '@fireproofed/design/astro/Button.astro';
+import Notice from '@fireproofed/design/astro/Notice.astro';
+---
+
+<div class="shared" id="shared">
+  <Notice title="You’re looking at a shared theme.">
+    <Fragment slot="actions">
+      <Button variant="underline" data-action="keep-shared">Keep it</Button>
+      <Button variant="underline" data-action="drop-shared">Back to yours</Button>
+    </Fragment>
+  </Notice>
+</div>
+
+<style>
+  .shared {
+    display: none;
+    max-width: calc(var(--fp-wide) + 2 * var(--fp-gutter));
+    margin-inline: auto;
+    padding: var(--fp-space-5) var(--fp-gutter) 0;
+  }
+  :global([data-shared]) .shared {
+    display: block;
+  }
+</style>

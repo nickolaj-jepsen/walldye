@@ -1,6 +1,18 @@
 ---
 import { getCollection } from 'astro:content';
-import Chips from '../components/Chips.astro';
+import Button from '@fireproofed/design/astro/Button.astro';
+import Checkbox from '@fireproofed/design/astro/Checkbox.astro';
+import Details from '@fireproofed/design/astro/Details.astro';
+import Empty from '@fireproofed/design/astro/Empty.astro';
+import FieldSet from '@fireproofed/design/astro/FieldSet.astro';
+import Grid from '@fireproofed/design/astro/Grid.astro';
+import Input from '@fireproofed/design/astro/Input.astro';
+import Page from '@fireproofed/design/astro/Page.astro';
+import PageMain from '@fireproofed/design/astro/PageMain.astro';
+import PageRail from '@fireproofed/design/astro/PageRail.astro';
+import Section from '@fireproofed/design/astro/Section.astro';
+import Segmented from '@fireproofed/design/astro/Segmented.astro';
+import Swatches from '@fireproofed/design/astro/Swatches.astro';
 import Plate from '../components/Plate.astro';
 import Base from '../layouts/Base.astro';
 import { SITE_ASPECTS, aspectLabel, defaultSort, filterGroups, sortPieces } from '../lib/content';
@@ -15,65 +27,59 @@ const groups = filterGroups(entries.map((e) => e.data), facetLabel);
 const total = entries.length;
 // The view orders need a recorded view to mean anything (none in local builds without stats/).
 const viewed = collection.some((e) => e.data.views > 0);
-const featured = sort === 'featured';
+const sorts = [
+  ...(sort === 'featured' ? [{ value: 'featured', label: 'featured' }] : []),
+  { value: 'newest', label: 'newest' },
+  ...(viewed ? [{ value: 'popular', label: 'popular' }, { value: 'views', label: 'most viewed' }] : []),
+  { value: 'title', label: 'title' },
+];
 const shapeBoot = await inlineScript('shape');
 ---
 
-<Base description="Wallpapers drawn with code, in colors you choose." nav="index" mainClass="index">
-  <h1 class="vh">Index</h1>
-  <details class="filter" open>
-    <summary><span class="sc">Filter</span><span class="state"></span></summary>
-    <form id="facets" class="facets" role="search" aria-label="Filter wallpapers" action="/" method="get">
-      <div class="search">
-        <label class="label sc" for="q">Search</label>
-        <input id="q" name="q" type="search" placeholder="title, artist or description" autocomplete="off" />
-      </div>
-      <fieldset>
-        <legend class="sc">Sort</legend>
-        <div class="seg">
-          {featured && <label><input type="radio" name="sort" value="featured" checked /><span>featured</span></label>}
-          <label><input type="radio" name="sort" value="newest" checked={sort === 'newest'} /><span>newest</span></label>
-          {viewed && <label><input type="radio" name="sort" value="popular" checked={sort === 'popular'} /><span>popular</span></label>}
-          {viewed && <label><input type="radio" name="sort" value="views" /><span>most viewed</span></label>}
-          <label><input type="radio" name="sort" value="title" /><span>title</span></label>
+<Base description="Wallpapers drawn with code, in colors you choose." italics>
+  <Page as="main" rail="start" class="index">
+    <h1 class="fp-visually-hidden">Walldye</h1>
+    <PageRail>
+      {/* Folded on a phone. Beside the grid it is open whatever its state is (site.css). */}
+      <Details class="filter">
+        <Fragment slot="summary">Filter <span class="state"></span></Fragment>
+        <form id="facets" class="facets" role="search" aria-label="Filter wallpapers" action="/" method="get">
+          <Input type="search" name="q" id="q" label="Search" placeholder="title, artist or description" autocomplete="off" />
+          <Segmented variant="underline" name="sort" label="Sort" options={sorts} value={sort} />
+          <Segmented variant="underline" name="shape" label="Shape" options={SITE_ASPECTS.map((a) => ({ value: aspectLabel(a), label: a }))} value="16x9" />
+          {
+            groups.map((g) => (
+              <FieldSet label={g.legend}>
+                <div>
+                  {g.entries.map((e) => (
+                    <Checkbox class="facet" name={g.facet} value={e.value} count={e.count}><span class="term">{e.label}</span></Checkbox>
+                  ))}
+                </div>
+              </FieldSet>
+            ))
+          }
+          <Button id="show-results">Show {total} {total === 1 ? 'wallpaper' : 'wallpapers'}</Button>
+        </form>
+      </Details>
+    </PageRail>
+    <PageMain as="div">
+      <Section id="wallpapers" title="Wallpapers" class="plates">
+        <Fragment slot="count"><span id="result-count"><span class="shown">{total}</span><span class="fp-visually-hidden"> wallpapers</span></span></Fragment>
+        <div slot="end" class="themes" role="group" aria-label="Colors">
+          {/* One button per family, showing its theme for the system scheme (site.css picks the set). */}
+          {FAMILIES.map((f) => (f.light ? <button type="button" data-family={f.name} aria-pressed={f.name === DEFAULT_FAMILY ? 'true' : 'false'} aria-label={f.name} title={f.name}><Swatches colors={presetColors(f.dark)} class="for-dark" /><Swatches colors={presetColors(f.light)} class="for-light" /></button> : <button type="button" data-preset={f.dark} aria-pressed="false" aria-label={f.name} title={f.name}><Swatches colors={presetColors(f.dark)} /></button>))}
+          <Button variant="underline" popovertarget="picker">Your own</Button>
         </div>
-      </fieldset>
-      <fieldset>
-        <legend class="sc">Shape</legend>
-        <div class="seg">
-          {SITE_ASPECTS.map((a) => <label><input type="radio" name="shape" value={aspectLabel(a)} checked={a === '16:9'} /><span><span class="mono">{a}</span></span></label>)}
-        </div>
-      </fieldset>
-      {
-        groups.map((g) => (
-          <fieldset>
-            <legend class="sc">{g.legend}</legend>
-            {g.entries.map((e) => (
-              <label class="entry"><input type="checkbox" name={g.facet} value={e.value} /><span class="term">{e.label}</span><span class="leader" /><span class="count">{e.count}</span></label>
-            ))}
-          </fieldset>
-        ))
-      }
-    </form>
-    <button type="button" class="textbtn show" id="show-results">Show {total} {total === 1 ? 'wallpaper' : 'wallpapers'}</button>
-  </details>
-  {/* Phones start with the filter closed; decided before first paint so the grid does not jump. */}
-  <script is:inline>document.currentScript.previousElementSibling.open = matchMedia('(min-width: 60.0625rem)').matches;</script>
-  <section class="plates" aria-label="Wallpapers">
-    {/* The shape boot marks its parent, this section, with the start shape before first paint. */}
-    <script is:inline set:html={shapeBoot} />
-    <div class="themes" role="group" aria-labelledby="themes-h">
-      <h2 id="themes-h" class="sc">Colors</h2>
-      {/* One button per family, showing its theme for the system scheme (site.css picks the set). */}
-      {FAMILIES.map((f) => (f.light ? <button type="button" data-family={f.name} aria-pressed={f.name === DEFAULT_FAMILY ? 'true' : 'false'} aria-label={f.name} title={f.name}><Chips colors={presetColors(f.dark)} class="for-dark" /><Chips colors={presetColors(f.light)} class="for-light" /></button> : <button type="button" data-preset={f.dark} aria-pressed="false" aria-label={f.name} title={f.name}><Chips colors={presetColors(f.dark)} /></button>))}
-      <button type="button" class="textbtn" popovertarget="picker">Your own</button>
-    </div>
-    <p class="results-line"><span id="result-count" class="lnum">{total} {total === 1 ? 'wallpaper' : 'wallpapers'}</span><button type="reset" form="facets" class="textbtn clear">clear</button></p>
-    <p class="empty">Try fewer filters or a shorter search.</p>
-    <ul class="grid">
-      {entries.map((e) => <Plate piece={e.data} />)}
-    </ul>
-  </section>
+        {/* The shape boot marks its parent, this section, with the start shape before first paint. */}
+        <script is:inline set:html={shapeBoot} />
+        <Button type="reset" form="facets" variant="underline" icon="reset" class="clear">Clear the filter</Button>
+        <Empty title="No wallpaper matches">Try fewer filters or a shorter search.</Empty>
+        <Grid class="grid">
+          {entries.map((e) => <Plate piece={e.data} />)}
+        </Grid>
+      </Section>
+    </PageMain>
+  </Page>
   <script>
     import '../client/index/page.ts';
   </script>

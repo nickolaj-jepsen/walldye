@@ -1,8 +1,12 @@
 ---
-/** The theme popover opened by the header's theme button; behavior lives in the client. */
-import Chips from './Chips.astro';
+/** The theme popover opened by the header's theme button; behavior lives in src/client/site.ts. */
+import ColorInput from '@fireproofed/design/astro/ColorInput.astro';
+import CopyButton from '@fireproofed/design/astro/CopyButton.astro';
+import FieldSet from '@fireproofed/design/astro/FieldSet.astro';
+import Input from '@fireproofed/design/astro/Input.astro';
+import Popover from '@fireproofed/design/astro/Popover.astro';
+import Swatches from '@fireproofed/design/astro/Swatches.astro';
 import { DEFAULT_FAMILY, DEFAULT_PRESET, FAMILIES, presetColors } from '../lib/presets';
-import { SEED_PATTERN } from '../lib/theme';
 
 const fields = [
   { seed: 'bg', label: 'Background', value: DEFAULT_PRESET.bg },
@@ -11,45 +15,99 @@ const fields = [
 ] as const;
 ---
 
-<div id="picker" class="picker" popover role="dialog" aria-labelledby="picker-h">
-  <h2 id="picker-h" class="vh">Theme</h2>
-  <div class="group">
-    <h3 class="sc">Themes</h3>
+<Popover id="picker" aria-label="Theme" width="26rem">
+  <FieldSet label="Themes" prefix="themes">
     {/* A family's name follows the system scheme; its swatches fix one of its two themes. */}
-    <ul class="presets">
+    <ul class="presets" role="list">
       {
         FAMILIES.map((f) => (
           <li>
             {f.light ? (
               <>
-                <button type="button" class="family" data-family={f.name} aria-pressed={f.name === DEFAULT_FAMILY ? 'true' : 'false'}><span class="name">{f.name}</span><span class="leader" /></button>
+                <button type="button" class="preset" data-family={f.name} aria-pressed={f.name === DEFAULT_FAMILY ? 'true' : 'false'}><span class="name">{f.name}</span><span class="leader" /></button>
                 {[f.dark, f.light].map((name) => (
-                  <button type="button" class="swatch" data-preset={name} aria-pressed="false" aria-label={name} title={name}><Chips colors={presetColors(name)} /></button>
+                  <button type="button" class="swatch" data-preset={name} aria-pressed="false" aria-label={name} title={name}><Swatches colors={presetColors(name)} /></button>
                 ))}
               </>
             ) : (
-              <button type="button" class="single" data-preset={f.dark} aria-pressed="false"><span class="entryname"><span class="name">{f.name}</span><span class="leader" /></span><Chips colors={presetColors(f.dark)} /></button>
+              <button type="button" class="preset only" data-preset={f.dark} aria-pressed="false"><span class="name">{f.name}</span><span class="leader" /><Swatches colors={presetColors(f.dark)} /></button>
             )}
           </li>
         ))
       }
     </ul>
+  </FieldSet>
+  <div class="seeds">
+    {fields.map((f) => <ColorInput id={`seed-${f.seed}`} label={f.label} value={f.value} required />)}
   </div>
-  <div class="group hair-t">
-    <h3 class="sc">Colors</h3>
-    {
-      fields.map((f) => (
-        <div class="hexfield"><label class="k" for={`seed-${f.seed}`}>{f.label}</label><span class="chip" style={`--c:var(--seed-${f.seed})`}><input type="color" value={f.value.toLowerCase()} aria-label={`Pick ${f.label.toLowerCase()} color`} /></span><input id={`seed-${f.seed}`} data-seed={f.seed} value={f.value} required pattern={`\\s*${SEED_PATTERN}\\s*`} spellcheck="false" autocomplete="off" autocapitalize="characters" /></div>
-      ))
+  <Input id="theme-import" label="Import" placeholder="paste a terminal theme" spellcheck="false" autocomplete="off" aria-describedby="import-msg" />
+  <div class="msgs" aria-live="polite">
+    <p id="seed-msg" class="fp-field-error" hidden>Use a hex color, like <code>#CF6A4C</code>.</p>
+    <p id="faint-msg" class="fp-field-hint" hidden>The background and foreground are too close, so wallpapers will be hard to see.</p>
+    <p id="accent-bg-msg" class="fp-field-hint" hidden>The accent is too close to the background, so it will barely show in wallpapers.</p>
+    <p id="accent-fg-msg" class="fp-field-hint" hidden>The accent is too close to the foreground, so it will barely stand out in wallpapers.</p>
+    <p id="import-msg" class="fp-field-error" hidden>No colors found in that text.</p>
+  </div>
+  <CopyButton value="" data-copy-link done="Link copied">Copy link</CopyButton>
+</Popover>
+
+<style>
+  /* Name and leader, then a column of dark swatches and one of light; a lone theme's swatches take the dark column. */
+  .presets {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: var(--fp-space-3);
+  }
+  li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  button {
+    display: flex;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    min-height: max(1.75rem, 1.5rem);
+    background: none;
+    color: var(--fp-text-soft);
+    font-family: var(--fp-mono);
+    font-size: var(--fp-size-label);
+    font-variant-ligatures: none;
+    line-height: var(--fp-line-label);
+    text-align: start;
+    cursor: pointer;
+  }
+  .preset {
+    gap: var(--fp-space-2);
+  }
+  .only {
+    display: grid;
+    grid-column: 1 / 3;
+    grid-template-columns: minmax(0, auto) minmax(var(--fp-space-4), 1fr) auto;
+  }
+  .only :global(.fp-swatches) {
+    margin-inline-start: var(--fp-space-1);
+  }
+  button:hover,
+  [aria-pressed='true'] {
+    color: var(--fp-text-strong);
+  }
+  @media (pointer: coarse) {
+    button {
+      min-height: var(--fp-control);
     }
-    <label class="importfield"><span class="k">Import</span><input id="theme-import" placeholder="paste a terminal theme" spellcheck="false" autocomplete="off" aria-describedby="import-msg" /></label>
-    <div class="msgs" aria-live="polite">
-      <p id="seed-msg" class="msg err">Use a hex color, like <span class="mono">#CF6A4C</span>.</p>
-      <p id="faint-msg" class="msg warn" hidden>The background and foreground are too close, so wallpapers will be hard to see.</p>
-      <p id="accent-bg-msg" class="msg warn" hidden>The accent is too close to the background, so it will barely show in wallpapers.</p>
-      <p id="accent-fg-msg" class="msg warn" hidden>The accent is too close to the foreground, so it will barely stand out in wallpapers.</p>
-      <p id="import-msg" class="msg err" hidden>No colors found in that text.</p>
-    </div>
-  </div>
-  <p class="actions"><button type="button" class="textbtn" data-action="copy-link">Copy link</button></p>
-</div>
+  }
+  .seeds {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.25rem), 1fr));
+    gap: var(--fp-space-3) var(--fp-space-2);
+  }
+  /* The place of the messages takes no room, nor a gap, while it says nothing. */
+  .msgs:not(:has(> :not([hidden]))) {
+    margin-block-start: calc(-1 * var(--fp-space-4));
+  }
+  code {
+    font-family: var(--fp-mono);
+  }
+</style>

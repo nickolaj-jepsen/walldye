@@ -2,9 +2,9 @@
 import { parseToken, type Seeds } from '../../lib/theme';
 import { resolveTheme, THEME_EVENT } from './store';
 
-/** The applied seeds: the token applyTheme() left in `<html data-theme>`, else the resolved theme. */
+/** The applied seeds: the token applyTheme() left in `<html data-seeds>`, else the resolved theme. */
 export function currentSeeds(): Seeds {
-  return parseToken(document.documentElement.dataset.theme) ?? resolveTheme().seeds;
+  return parseToken(document.documentElement.dataset.seeds) ?? resolveTheme().seeds;
 }
 
 /** Calls `fn` with the new seeds after every applyTheme(). */

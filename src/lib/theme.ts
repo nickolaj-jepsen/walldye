@@ -1,9 +1,12 @@
 /**
- * Theme model, ported from walldye/_theme.py: three seeds (bg, fg, accent) derive the TOKENS,
- * and the site's CSS roles are those tokens passed through the contrast guard. Pure functions, no DOM.
+ * Theme model: three seeds (bg, fg, accent) name a theme, as in walldye/_theme.py. The wallpapers' own colors are
+ * blends of them (recolor.ts), and the site takes its colors from them through Fireproof's themeFrom() (siteTheme).
+ * Pure functions, no DOM.
  *
  * Colors are `#RRGGBB` strings; every function returns uppercase hex like the Python side.
  */
+
+import { themeFrom } from '@fireproofed/design/theme-from';
 
 declare const canonical: unique symbol;
 /** An uppercase `#RRGGBB` color; only normalizeSeed() and rgbToHex() make one. */
@@ -16,37 +19,6 @@ export type RawSeeds = Record<Seed, string>;
 export type Regime = 'dark' | 'light';
 
 export const SEEDS: readonly Seed[] = ['bg', 'fg', 'accent'];
-// biome-ignore format: tokens in walldye/_theme.py order, a few per line
-export const TOKENS = [
-  'black', 'bg_deep', 'bg', 'bg_alt', 'ui', 'ui_alt', 'ui_hi', 'muted', 'fg_alt', 'fg',
-  'accent_hi', 'accent', 'accent_1', 'accent_2', 'accent_3', 'accent_4',
-  'accent_5', 'accent_6', 'accent_7', 'accent_8', 'orange_dark',
-] as const;
-export type Token = (typeof TOKENS)[number];
-export type Tokens = Record<Token, string>;
-
-// biome-ignore format: one table
-const GRAY_T: readonly (readonly [Token, number])[] = [
-  ['bg_alt', 0.063], ['ui', 0.126], ['ui_alt', 0.189], ['ui_hi', 0.31], ['muted', 0.563], ['fg_alt', 0.816],
-];
-// biome-ignore format: one table
-const ACCENT_T: readonly (readonly [Token, number])[] = [
-  ['accent_1', 0.17], ['accent_2', 0.26], ['accent_3', 0.5], ['accent_4', 0.56],
-  ['accent_5', 0.68], ['accent_6', 0.8], ['accent_7', 0.9], ['accent_8', 0.955],
-];
-const WIDENED: ReadonlySet<Token> = new Set(['bg_alt', 'ui', 'ui_alt', 'ui_hi']);
-
-/** fireproof's hand-pinned tokens; its exact seeds resolve to this table, never to deriveTheme. */
-// biome-ignore format: the pinned table, laid out like walldye/_theme.py
-export const FIREPROOF: Readonly<Tokens> = {
-  black: '#100F0F', bg_deep: '#181716', bg: '#1C1B1A', bg_alt: '#282726',
-  ui: '#343331', ui_alt: '#403E3C', ui_hi: '#575653', muted: '#878580',
-  fg_alt: '#B7B5AC', fg: '#DAD8CE',
-  accent_hi: '#E08A6E', accent: '#CF6A4C', accent_1: '#B14D2F', accent_2: '#A1462B',
-  accent_3: '#71311E', accent_4: '#6B3528', accent_5: '#55291F', accent_6: '#40211B',
-  accent_7: '#2E1C19', accent_8: '#241B19', orange_dark: '#BC5215',
-};
-
 /** A seed as an unanchored regex source, fit for an HTML `pattern`: 3 or 6 hex digits, optional `#`, any case. */
 export const SEED_PATTERN = '#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})';
 const SEED_RE = new RegExp(`^${SEED_PATTERN}$`);
@@ -70,8 +42,9 @@ export function normalizeSeeds(seeds: RawSeeds): Seeds {
   return out;
 }
 
-/** Every preset but fireproof as `bg-fg-accent`, the site's token form, in walldye.tools.themes.PRESETS order. */
+/** Every preset as `bg-fg-accent`, the site's token form, in walldye.tools.themes.PRESETS order. */
 const PRESET_SEEDS: Readonly<Record<string, string>> = {
+  fireproof: '1C1B1A-DAD8CE-CF6A4C',
   'flexoki-light': 'FFFCF0-100F0F-BC5215',
   'ayu-dark': '0B0E14-BFBDB6-E6B450',
   'ayu-light': 'FCFCFC-5C6166-FA8D3E',
@@ -92,15 +65,12 @@ const PRESET_SEEDS: Readonly<Record<string, string>> = {
 };
 
 /** Preset seeds in walldye.tools.themes.PRESETS order (the picker's order; the first match names a theme). */
-export const PRESETS: Readonly<Record<string, Readonly<Seeds>>> = {
-  fireproof: normalizeSeeds(FIREPROOF),
-  ...Object.fromEntries(
-    Object.entries(PRESET_SEEDS).map(([name, token]) => {
-      const [bg, fg, accent] = token.split('-');
-      return [name, normalizeSeeds({ bg, fg, accent })];
-    }),
-  ),
-};
+export const PRESETS: Readonly<Record<string, Readonly<Seeds>>> = Object.fromEntries(
+  Object.entries(PRESET_SEEDS).map(([name, token]) => {
+    const [bg, fg, accent] = token.split('-');
+    return [name, normalizeSeeds({ bg, fg, accent })];
+  }),
+);
 export const DEFAULT_THEME = 'fireproof';
 
 /** Python's round(): nearest integer, ties to even. */
@@ -127,13 +97,6 @@ export function rgbToHex(r: number, g: number, b: number): Hex {
     out += channel.toString(16).padStart(2, '0');
   }
   return out.toUpperCase() as Hex;
-}
-
-/** Linear RGB blend from `a` (t=0) to `b` (t=1). */
-export function mix(a: string, b: string, t: number): string {
-  const [ra, ga, ba] = hexToRgb(a);
-  const [rb, gb, bb] = hexToRgb(b);
-  return rgbToHex(ra + (rb - ra) * t, ga + (gb - ga) * t, ba + (bb - ba) * t);
 }
 
 function lin(v: number): number {
@@ -179,34 +142,6 @@ export function isLight(bg: string, fg: string): boolean {
   return luminance(bg) > luminance(fg);
 }
 
-/**
- * Every token from `seeds` (bg, fg, accent), with any other token in `seeds` as an override,
- * uppercased but not otherwise normalized. Throws on a missing seed or an unknown token name.
- */
-export function deriveTheme(seeds: RawSeeds & Partial<Tokens>): Tokens {
-  const missing = SEEDS.filter((k) => !(k in seeds));
-  if (missing.length) throw new Error(`theme needs ${missing.sort().join(', ')}`);
-  const unknown = Object.keys(seeds).filter((k) => !(TOKENS as readonly string[]).includes(k));
-  if (unknown.length) throw new Error(`unknown theme tokens: ${unknown.sort().join(', ')}`);
-  const { bg, fg, accent } = seeds;
-  const dark = !isLight(bg, fg);
-  const beyond = dark ? '#000000' : '#FFFFFF';
-  // Thin gray structure reads fainter on paper than on a dark ground; widen the low steps.
-  const boost = dark ? 1.0 : 1.6;
-  const t: Partial<Record<Token, string>> = {
-    bg_deep: mix(bg, beyond, 0.15),
-    black: mix(bg, beyond, 0.43),
-    accent_hi: mix(accent, fg, 0.28),
-  };
-  for (const [k, v] of GRAY_T) t[k] = mix(bg, fg, WIDENED.has(k) ? Math.min(v * boost, 0.5) : v);
-  for (const [k, v] of ACCENT_T) t[k] = mix(accent, bg, v);
-  t.orange_dark = t.accent_1;
-  Object.assign(t, seeds);
-  const out = {} as Tokens;
-  for (const k of TOKENS) out[k] = (t[k] as string).toUpperCase();
-  return out;
-}
-
 function sameSeeds(a: Seeds, b: Seeds): boolean {
   return a.bg === b.bg && a.fg === b.fg && a.accent === b.accent;
 }
@@ -248,97 +183,16 @@ export function regimeOf(seeds: Seeds): Regime {
   return isLight(seeds.bg, seeds.fg) ? 'light' : 'dark';
 }
 
-/** Every token: the pinned FIREPROOF table for fireproof's exact seeds, deriveTheme otherwise. */
-export function themeTokens(seeds: Seeds): Tokens {
-  return isFireproof(seeds) ? { ...FIREPROOF } : deriveTheme(seeds);
-}
-
 /**
- * `c` unchanged when it reaches `min` contrast on `surface`, else `mix(c, pole, t)` for the smallest t
- * that does, found by binary search; the pole is whichever of #000000/#FFFFFF contrasts more with
- * `surface` (black on a tie). Every surface has a pole of at least 4.58:1, so any `min` up to that is met.
+ * Every color property the site's CSS reads, for `seeds`: the raw seeds, for wallpapers, plate grounds and
+ * swatches, and Fireproof's color roles, which stay readable whatever the seeds are. `contrast: 'more'` is for a
+ * visitor whose system asks for it.
  */
-export function guard(c: string, surface: string, min: number): string {
-  if (contrast(c, surface) >= min) return c;
-  const pole = contrast('#000000', surface) >= contrast('#FFFFFF', surface) ? '#000000' : '#FFFFFF';
-  let lo = 0;
-  let hi = 1;
-  for (let i = 0; i < 32; i++) {
-    const t = (lo + hi) / 2;
-    if (contrast(mix(c, pole, t), surface) >= min) hi = t;
-    else lo = t;
-  }
-  return mix(c, pole, hi);
-}
-
-/** A contrast-guarded CSS role: [custom property, token, surface token, minimum ratio]. */
-export type GuardedRole = readonly [
-  prop: string,
-  token: Token,
-  surface: 'bg' | 'bg_alt',
-  min: number,
-];
-
-/** Every guarded role of site.css: text 4.5:1, controls and focus 3:1, listing tokens against bg_alt. */
-export const GUARDED: readonly GuardedRole[] = [
-  ['--text', 'fg', 'bg', 4.5],
-  ['--text-2', 'fg_alt', 'bg', 4.5],
-  ['--link', 'accent', 'bg', 4.5],
-  ['--control', 'ui_hi', 'bg', 3],
-  ['--link-line', 'ui_hi', 'bg', 3],
-  ['--focus', 'accent', 'bg', 3],
-  ['--shiki-foreground', 'fg', 'bg_alt', 4.5],
-  ['--shiki-token-keyword', 'accent', 'bg_alt', 4.5],
-  ['--shiki-token-string', 'accent_hi', 'bg_alt', 4.5],
-  ['--shiki-token-string-expression', 'accent_hi', 'bg_alt', 4.5],
-  ['--shiki-token-constant', 'fg', 'bg_alt', 4.5],
-  ['--shiki-token-comment', 'fg_alt', 'bg_alt', 4.5],
-  ['--shiki-token-parameter', 'fg', 'bg_alt', 4.5],
-  ['--shiki-token-punctuation', 'fg_alt', 'bg_alt', 4.5],
-  ['--shiki-token-function', 'fg', 'bg_alt', 4.5],
-  ['--shiki-token-link', 'fg', 'bg_alt', 4.5],
-  ['--listing-gutter', 'fg_alt', 'bg_alt', 4.5],
-];
-
-/** How far a disabled control's label fades from `--text-2` towards bg before the guard, the color 0.75 opacity would give. */
-export const DIM = 0.25;
-
-/**
- * Every color custom property site.css reads, for `seeds`:
- * the raw seeds, the tokens the stylesheet names, the unguarded roles (leader, rules, plate edge,
- * listing ground; rules step up one gray in the light regime), the GUARDED roles, and `--text-dim`,
- * the label of a disabled control: `--text-2` faded DIM towards bg, guarded back to 4.5:1 on bg.
- */
-export function cssVars(seeds: Seeds): Record<string, string> {
-  const t = themeTokens(seeds);
-  const light = isLight(seeds.bg, seeds.fg);
-  const vars: Record<string, string> = {
-    '--seed-bg': seeds.bg,
-    '--seed-fg': seeds.fg,
-    '--seed-accent': seeds.accent,
-    '--bg': t.bg,
-    '--bg-alt': t.bg_alt,
-    '--ui': t.ui,
-    '--ui-alt': t.ui_alt,
-    '--ui-hi': t.ui_hi,
-    '--muted': t.muted,
-    '--fg-alt': t.fg_alt,
-    '--fg': t.fg,
-    '--accent': t.accent,
-    '--accent-hi': t.accent_hi,
-    '--leader': t.muted,
-    '--rule': light ? t.ui : t.ui_alt,
-    '--rule-strong': light ? t.ui_alt : t.ui_hi,
-    '--plate-edge': t.ui,
-    '--shiki-background': t.bg_alt,
-  };
-  const memo = new Map<string, string>();
-  for (const [prop, token, surface, min] of GUARDED) {
-    const key = `${token} ${surface} ${min}`;
-    const v = memo.get(key) ?? guard(t[token], t[surface], min);
-    memo.set(key, v);
-    vars[prop] = v;
-  }
-  vars['--text-dim'] = guard(mix(vars['--text-2'], t.bg, DIM), t.bg, 4.5);
-  return vars;
+export function siteTheme(
+  seeds: Seeds,
+  contrast?: 'more',
+): { theme: Regime; vars: Record<string, string> } {
+  const { bg, fg, accent } = seeds;
+  const { theme, vars } = themeFrom({ bg, text: fg, accent }, { contrast });
+  return { theme, vars: { '--seed-bg': bg, '--seed-fg': fg, '--seed-accent': accent, ...vars } };
 }

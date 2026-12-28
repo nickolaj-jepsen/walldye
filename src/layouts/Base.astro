@@ -1,11 +1,14 @@
 ---
-/**
- * Page shell. Slots: `head` (extra head elements), default (the main content), `after` (inside
- * `.page` after the picker: page scripts).
- */
-import { Font } from 'astro:assets';
+/** Page shell. The page brings its own `<main id="main">`. Slot `head`: extra head elements. */
+import '@fireproofed/design/css/fonts.css';
+import '@fireproofed/design/css/core.css';
+import monoBold from '@fireproofed/design/fonts/openmono-bold.woff2?url';
+import mono from '@fireproofed/design/fonts/openmono-regular.woff2?url';
+import italic from '@fireproofed/design/fonts/source-serif-4-latin-opsz-italic.woff2?url';
+import serif from '@fireproofed/design/fonts/source-serif-4-latin-opsz-normal.woff2?url';
 import Masthead from '../components/Masthead.astro';
 import Picker from '../components/Picker.astro';
+import SharedTheme from '../components/SharedTheme.astro';
 import { inlineScript } from '../server/inline-script';
 import '../styles/site.css';
 
@@ -18,15 +21,15 @@ interface Props {
   image?: string;
   imageAlt?: string;
   ogType?: 'website' | 'article';
-  /** Class on `<main id="main">`. */
-  mainClass?: string;
   /** Nav entry marked as the current page. */
-  nav?: 'index' | 'about';
+  nav?: 'about';
+  /** The page shows titles of works. Fireproof's fonts are used only when they are there at first paint, so their italic is preloaded. */
+  italics?: boolean;
   /** Keep the page out of search results and give it no canonical URL (the 404 page, served at every missing address). */
   noindex?: boolean;
 }
 
-const { title, description, image, imageAlt, ogType = 'website', mainClass, nav, noindex = false } = Astro.props;
+const { title, description, image, imageAlt, ogType = 'website', nav, italics = false, noindex = false } = Astro.props;
 const docTitle = title ? `${title} · Walldye` : 'Walldye';
 
 // build.format 'file' serves /about from about.html; the canonical URL drops the extension, the index and any query.
@@ -63,23 +66,17 @@ const transitionBoot = await inlineScript('transition');
     {imageUrl && <meta property="og:image:height" content="630" />}
     {imageUrl && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
     <meta name="twitter:card" content={imageUrl ? 'summary_large_image' : 'summary'} />
-    <Font cssVariable="--serif" preload={[{ style: 'normal' }]} />
-    <Font cssVariable="--mono" preload />
+    {[serif, mono, monoBold, ...(italics ? [italic] : [])].map((font) => <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />)}
     <slot name="head" />
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
-    <div class="page">
-      <Masthead current={nav} />
-      <main id="main" class={mainClass}>
-        <slot />
-      </main>
-      <Picker />
-      <script>
-        import '../client/site.ts';
-      </script>
-      <slot name="after" />
-    </div>
+    <Masthead current={nav} />
+    <SharedTheme />
+    <slot />
+    <Picker />
+    <script>
+      import '../client/site.ts';
+    </script>
     {/* Web Analytics, which scripts/views reads. Automatic setup doesn't inject into the Worker's pages; version URLs serve this same HTML, so only walldye.com loads it. */}
     <script is:inline>
       if (location.hostname === 'walldye.com') {

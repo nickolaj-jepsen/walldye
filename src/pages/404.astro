@@ -1,10 +1,17 @@
 ---
+import Intro from '@fireproofed/design/astro/Intro.astro';
+import Link from '@fireproofed/design/astro/Link.astro';
+import Page from '@fireproofed/design/astro/Page.astro';
+import PageMain from '@fireproofed/design/astro/PageMain.astro';
 import Base from '../layouts/Base.astro';
 ---
 
-<Base title="Not found" description="There is nothing at this address." mainClass="about" noindex>
-  <h1>Not found</h1>
-  <div class="prose">
-    <p>There is nothing at this address. The <a href="/">index</a> lists every wallpaper.</p>
-  </div>
+<Base title="Not found" description="There is nothing at this address." noindex>
+  <Page>
+    <PageMain>
+      <Intro title="Not found">
+        <Fragment slot="lead">There is nothing at this address. The <Link href="/">index</Link> lists every wallpaper.</Fragment>
+      </Intro>
+    </PageMain>
+  </Page>
 </Base>

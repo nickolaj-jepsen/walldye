@@ -619,7 +619,7 @@ async function record(browser: Browser, master: string, stills: string | null): 
   await film.hold(0.35);
 
   // the site carries the plate to its page: its own view transition, stepped at the film's frame rate
-  await film.press(`li[data-slug="${PIECE}"] figure`, (x, y) =>
+  await film.press(`li[data-slug="${PIECE}"] .plate`, (x, y) =>
     Promise.all([page.waitForURL(`**/${PIECE}**`), page.mouse.click(x, y)]),
   );
   await page.waitForFunction(() => ((window as unknown as Probe).__vtAnims?.length ?? 0) > 0);
@@ -669,7 +669,7 @@ async function record(browser: Browser, master: string, stills: string | null): 
 
   // its download, and the file it makes
   await film.press(
-    '#quick-download .k',
+    '#quick-download .fp-action-label',
     (x, y) => Promise.all([page.waitForEvent('download'), page.mouse.click(x, y)]),
     { dx: -8, dy: 2 },
   );

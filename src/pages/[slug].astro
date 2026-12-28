@@ -1,12 +1,24 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Action from '@fireproofed/design/astro/Action.astro';
+import Fact from '@fireproofed/design/astro/Fact.astro';
+import Facts from '@fireproofed/design/astro/Facts.astro';
+import Grid from '@fireproofed/design/astro/Grid.astro';
+import Intro from '@fireproofed/design/astro/Intro.astro';
+import Link from '@fireproofed/design/astro/Link.astro';
+import Notice from '@fireproofed/design/astro/Notice.astro';
+import Page from '@fireproofed/design/astro/Page.astro';
+import PageMain from '@fireproofed/design/astro/PageMain.astro';
+import PageRail from '@fireproofed/design/astro/PageRail.astro';
+import Prose from '@fireproofed/design/astro/Prose.astro';
+import Section from '@fireproofed/design/astro/Section.astro';
 import Attribution from '../components/Attribution.astro';
 import Controls from '../components/Controls.astro';
 import DownloadSummary from '../components/DownloadSummary.astro';
-import Footnotes from '../components/Footnotes.astro';
 import Plate from '../components/Plate.astro';
 import PlateBox from '../components/PlateBox.astro';
 import SourceCode from '../components/SourceCode.astro';
+import Sources from '../components/Sources.astro';
 import Base from '../layouts/Base.astro';
 import { DEFAULT_FORMAT, DEFAULT_SIZE_INDEX, EXPORT_SIZES, FORMATS, captionSources, filterGroups, fitsAnyScreen, formatAdded, indexQuery, relatedPieces, type Piece } from '../lib/content';
 import { LICENSE_LINES, TAKEDOWN_CONTACT, type TaxonomyFacet } from '../lib/labels';
@@ -44,8 +56,6 @@ const technique = facts('technique');
 const lineage = facts('lineage');
 const aspectsText = p.aspects.join(', ');
 
-// Figures inside names ("Opus 5.5") take lining numerals.
-const credit = (p.model ? `Made with ${TAXONOMY.models[p.model]}` : `Made by ${p.author}`).split(/(\S*\d\S*)/).map((text, i) => ({ text, lnum: i % 2 === 1 }));
 const fanWork = p.resolvedLicense === FAN_WORK ? p.franchise : undefined;
 const licenseLine = p.resolvedLicense !== DEFAULT_LICENSE && p.resolvedLicense !== FAN_WORK ? LICENSE_LINES[p.resolvedLicense] : undefined;
 // The export panel's first choices, which the client keeps in step.
@@ -55,139 +65,57 @@ const shapeBoot = await inlineScript('detailShape');
 const panelBoot = await inlineScript('detailPanel');
 ---
 
-<Base title={p.title} description={p.description} image={`/og/${p.slug}.jpg`} imageAlt={p.alt} ogType="article" mainClass="detail">
+<Base title={p.title} description={p.description} image={`/og/${p.slug}.jpg`} imageAlt={p.alt} ogType="article" italics>
   {/* The first render waits for the panel boot, and so for the plate above it, which a plate carried from a grid lands on. */}
   <link slot="head" rel="expect" href="#panel-boot" blocking="render" />
-  <figure class="spread">
-    {/* The shape boot marks its parent, this figure, with the start shape before first paint. */}
-    <script is:inline set:html={shapeBoot} />
-    <PlateBox piece={p}><div class="crop" data-axis="x" hidden><span class="handle"></span></div>{p.motif && <div class="motif-frame" aria-hidden="true" hidden><div class="motif-canvas"><span class="motif-handle">{["0,0", "1,0", "0,1", "1,1"].map((c) => <span class="motif-corner" data-corner={c} />)}</span></div></div>}</PlateBox>
-  </figure>
-  {/* Phones take the motif's rows from Export to here, beside the picture they move. */}
-  {p.motif && <div class="motif-near" />}
+  <Page as="main" class="detail">
+    <figure class="spread">
+      {/* The shape boot marks its parent, this figure, with the start shape before first paint. */}
+      <script is:inline set:html={shapeBoot} />
+      <PlateBox piece={p}><div class="crop" data-axis="x" hidden><span class="handle"></span></div>{p.motif && <div class="motif-frame" aria-hidden="true" hidden><div class="motif-canvas"><span class="motif-handle">{["0,0", "1,0", "0,1", "1,1"].map((c) => <span class="motif-corner" data-corner={c} />)}</span></div></div>}</PlateBox>
+      {/* Phones take the motif's rows from Export to here, beside the picture they move. */}
+      {p.motif && <div class="motif-near" />}
+    </figure>
 
-  <div class="below">
-    <div class="label">
-      <h1>{p.title}</h1>
-      {captionSources(p) && <p class="attr"><Attribution piece={p} refs /></p>}
-      <button type="button" class="download quick" id="quick-download"><span class="k">Download</span> <DownloadSummary format={quickFormat} size={quickSize} /></button>
-      <p class="desc" id="desc">{p.description}</p>
-      <p class="credit">{credit.map((c) => (c.lnum ? <span class="lnum">{c.text}</span> : c.text))}</p>
-      {fanWork && <p class="license">Unofficial fan tribute, not affiliated with or endorsed by {fanWork.owner}. <i>{fanWork.title}</i> and its characters are trademarks of their owners. Non-commercial; contact <a href={`mailto:${TAKEDOWN_CONTACT}`}>{TAKEDOWN_CONTACT}</a> for takedown.</p>}
-      {licenseLine && <p class="license">{licenseLine}</p>}
-      <dl class="facts hair-t">
-        {technique.length > 0 && <Fragment><dt>Technique</dt><dd>{technique.map((f, i) => <Fragment>{i > 0 && ', '}{f.href ? <a href={f.href}>{f.label}</a> : f.label}</Fragment>)}</dd></Fragment>}
-        {lineage.length > 0 && <Fragment><dt>Inspired by</dt><dd>{lineage.map((f, i) => <Fragment>{i > 0 && ', '}{f.href ? <a href={f.href}>{f.label}</a> : f.label}</Fragment>)}</dd></Fragment>}
-        <dt>Shape</dt><dd>{fitsAnyScreen(p) ? 'Any screen' : <Fragment><span class="mono">{aspectsText}</span> (cropped for other screens)</Fragment>}</dd>
-        <dt>Added</dt><dd>{formatAdded(p.added)}</dd>
-      </dl>
-    </div>
+    <PageMain as="div">
+      <Intro title={p.title}>
+        {captionSources(p) && <Attribution slot="lead" piece={p} refs />}
+        <Action slot="actions" icon="download" id="quick-download">
+          Download
+          <DownloadSummary slot="hint" format={quickFormat} size={quickSize} />
+        </Action>
+      </Intro>
+      <Prose><p id="desc">{p.description}</p></Prose>
+      <Facts>
+        <Fact label={p.model ? 'Made with' : 'Made by'}>{p.model ? TAXONOMY.models[p.model] : p.author}</Fact>
+        {technique.length > 0 && <Fact label="Technique">{technique.map((f, i) => <Fragment>{i > 0 && ', '}{f.href ? <Link href={f.href}>{f.label}</Link> : f.label}</Fragment>)}</Fact>}
+        {lineage.length > 0 && <Fact label="Inspired by">{lineage.map((f, i) => <Fragment>{i > 0 && ', '}{f.href ? <Link href={f.href}>{f.label}</Link> : f.label}</Fragment>)}</Fact>}
+        <Fact label="Shape">{fitsAnyScreen(p) ? 'Any screen' : `${aspectsText} (cropped for other screens)`}</Fact>
+        <Fact label="Added">{formatAdded(p.added)}</Fact>
+        {licenseLine && <Fact label="License">{licenseLine}</Fact>}
+      </Facts>
+      {fanWork && <Notice>Unofficial fan tribute, not affiliated with or endorsed by {fanWork.owner}. <i>{fanWork.title}</i> and its characters are trademarks of their owners. Non-commercial; contact <Link href={`mailto:${TAKEDOWN_CONTACT}`}>{TAKEDOWN_CONTACT}</Link> for takedown.</Notice>}
+    </PageMain>
 
-    <Controls piece={p} />
-    {/* The panel boot sets the export text to the start state before first paint, so it follows the markup it rewrites. */}
-    <script is:inline id="panel-boot" set:html={panelBoot} />
+    <PageRail data-density="compact">
+      <Controls piece={p} />
+      {/* The panel boot sets the export text to the start state before first paint, so it follows the markup it rewrites. */}
+      <script is:inline id="panel-boot" set:html={panelBoot} />
+    </PageRail>
 
     {
       (hasNotes || p.sources.length > 0) && (
-        <div class="label-more">
-          {hasNotes && (
-            <section class="sect" aria-labelledby="notes-h">
-              <h2 id="notes-h" class="sc hair-t">Notes</h2>
-              <div class="prose"><Content /></div>
-            </section>
-          )}
-          {p.sources.length > 0 && (
-            <section class="sect" aria-labelledby="sources-h">
-              <h2 id="sources-h" class="sc hair-t">Sources</h2>
-              <Footnotes piece={p} />
-            </section>
-          )}
-        </div>
+        <PageMain as="div">
+          {hasNotes && <Section id="notes" title="Notes"><Prose><Content /></Prose></Section>}
+          {p.sources.length > 0 && <Section id="sources" title="Sources"><Sources piece={p} /></Section>}
+        </PageMain>
       )
     }
-  </div>
 
-  {
-    related.length > 0 && (
-      <section class="related" aria-labelledby="related-h">
-        <h2 id="related-h" class="sc hair-t">See also</h2>
-        <ul class="grid">
-          {related.map((r) => (
-            <Plate piece={r} heading="h3" />
-          ))}
-        </ul>
-      </section>
-    )
-  }
-
-  <SourceCode piece={p} />
+    {related.length > 0 && <Section id="related" title="See also" class="related"><Grid class="grid">{related.map((r) => <Plate piece={r} />)}</Grid></Section>}
+    <SourceCode piece={p} />
+  </Page>
   <script>
     import '../client/detail/page.ts';
   </script>
 </Base>
-
-<style>
-  /* One line per license notice under the credit, in the credit's type. */
-  .license {
-    font-size: var(--fs-2);
-    color: var(--text-2);
-  }
-  /* A shape with its own template shows that template whole, centered in the 16:9 picture, inside a frame like the crop window's so the shape reads. The frame replaces the plate's; ::before stays the height spacer. */
-  .spread :global(.plate img:not([data-aspect='16:9'])) {
-    object-position: center;
-  }
-  .spread :global(.plate:has(> img:not([data-aspect='16:9']))::after) {
-    --w: min(100cqw, 100cqw * 9 / 16 * var(--shape));
-    --h: min(100cqw * 9 / 16, 100cqw / var(--shape));
-    z-index: 1;
-    left: calc((100cqw - var(--w)) / 2);
-    top: calc((100cqw * 9 / 16 - var(--h)) / 2);
-    width: var(--w);
-    height: var(--h);
-    box-shadow: inset 0 0 0 1px var(--text);
-  }
-  /* Phones in a tall shape: the plate takes that shape, showing the crop itself rather than 16:9 with the crop window, and a sideways drag moves the crop. */
-  @media (max-width: 60rem) {
-    /* Plate, title, attribution (up to two lines) and Download share the first screen: 25u of gaps and lines, plus 1u for the round-up. */
-    .spread[data-tall] :global(.plate) {
-      --ratio: var(--shape-ratio);
-      width: min(100%, max(10rem, calc((100svh - var(--masthead-h) - 26 * var(--u)) * var(--ratio))));
-      margin-inline: auto;
-      touch-action: pan-y;
-    }
-    /* The motif's three rows and their gap join the first screen. */
-    .spread[data-tall]:has(~ .motif-near) :global(.plate) {
-      width: min(100%, max(10rem, calc((100svh - var(--masthead-h) - 40 * var(--u)) * var(--ratio))));
-    }
-    .motif-near {
-      margin-top: calc(2 * var(--u));
-    }
-    .spread[data-tall] :global(.plate > img[data-aspect='16:9']) {
-      object-fit: cover;
-      object-position: var(--pos, 50% 50%);
-      cursor: ew-resize;
-    }
-    .spread[data-tall] :global(.plate > .crop) {
-      display: none;
-    }
-    /* The shape's own template fills the plate, so the plate's own frame comes back. */
-    .spread[data-tall] :global(.plate:has(> img:not([data-aspect='16:9']))::after) {
-      left: 0;
-      top: 0;
-      width: auto;
-      height: calc(100cqw / var(--ratio));
-      box-shadow: inset 0 0 0 1px var(--plate-edge);
-    }
-  }
-  /* Fullscreen (the f key): the wallpaper alone, centered on its ground. */
-  .spread :global(.plate:fullscreen img) {
-    height: 100%;
-    object-position: center;
-  }
-  .spread :global(.plate:fullscreen .crop),
-  .spread :global(.plate:fullscreen .motif-frame),
-  .spread :global(.plate:fullscreen::before),
-  .spread :global(.plate:fullscreen::after) {
-    display: none;
-  }
-</style>

@@ -2,10 +2,8 @@
 import { type Aspect, CANVAS } from '../lib/content';
 import { nearestAspect, withinLimits } from '../lib/shape';
 
-/** Narrow screens, where site.css stacks the page; keep the width in step with its 60rem break. */
+/** Narrow screens, where a tall shape fills the plate; keep the width in step with site.css's 60rem break. */
 export const NARROW_QUERY = '(max-width: 60rem)';
-/** Wide screens, the rest. */
-export const WIDE_QUERY = '(min-width: 60.0625rem)';
 /** Phones and small tablets, which start on their own screen's shape. */
 export const PHONE_QUERY = `${NARROW_QUERY} and (pointer: coarse)`;
 

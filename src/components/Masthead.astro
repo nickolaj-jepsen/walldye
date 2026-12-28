@@ -1,26 +1,22 @@
 ---
-/**
- * Site header: brand, nav, the shared-theme line and the theme button that opens #picker.
- * Rendered for DEFAULT_PRESET; the client rewrites the name, label and shared line.
- */
-import Chips from './Chips.astro';
+/** Site header with the theme button that opens #picker. Rendered for DEFAULT_PRESET; the client rewrites its name and label. */
+import Button from '@fireproofed/design/astro/Button.astro';
+import Masthead from '@fireproofed/design/astro/Masthead.astro';
+import Swatches from '@fireproofed/design/astro/Swatches.astro';
 import { DEFAULT_PRESET, presetLabel } from '../lib/presets';
 
 interface Props {
   /** Nav entry to mark as the current page. */
-  current?: 'index' | 'about';
+  current?: 'about';
 }
 const { current } = Astro.props;
-const here = (page: Props['current']) => (page === current ? 'page' : undefined);
 ---
 
-<header class="masthead">
-  <a class="brand" href="/">Walldye</a>
-  <nav class="nav" aria-label="Site"><a class="sc" href="/" aria-current={here('index')}>Index</a><a class="sc" href="/about" aria-current={here('about')}>About</a><a class="sc" href="https://github.com/nickolaj-jepsen/walldye">GitHub</a></nav>
-  <div class="tools">
-    <p class="shared" id="shared" hidden><span class="lead">You’re looking at a shared theme.</span><button type="button" class="textbtn" data-action="keep-shared">Keep it</button><span class="sep">·</span><button type="button" class="textbtn" data-action="drop-shared">Back to yours</button></p>
-    <button class="seeds" id="theme-button" type="button" popovertarget="picker" aria-expanded="false" aria-label={presetLabel(DEFAULT_PRESET)}>
-      <span class="name mono" data-theme-name>{DEFAULT_PRESET.name}</span><Chips colors={['var(--seed-bg)', 'var(--seed-fg)', 'var(--seed-accent)']} />
-    </button>
-  </div>
-</header>
+<Masthead name="Walldye">
+  <a href="/about" aria-current={current === 'about' ? 'page' : undefined}>About</a>
+  <a href="https://github.com/nickolaj-jepsen/walldye">GitHub</a>
+  <Button slot="end" variant="underline" id="theme-button" popovertarget="picker" aria-label={presetLabel(DEFAULT_PRESET)}>
+    <span data-theme-name>{DEFAULT_PRESET.name}</span>
+    <Swatches colors={['var(--seed-bg)', 'var(--seed-fg)', 'var(--seed-accent)']} />
+  </Button>
+</Masthead>

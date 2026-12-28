@@ -16,7 +16,6 @@ import {
   type Seeds,
   tokenOf,
 } from '../lib/theme';
-import { copyText, flash } from './clipboard';
 import { must } from './dom';
 import { currentSeeds, onThemeChange } from './theme/current';
 import {
@@ -37,7 +36,7 @@ const FAINT = 3;
 
 const themeButton = must('#theme-button');
 const themeName = must('[data-theme-name]', themeButton);
-const sharedLine = must('#shared');
+const sharedNotice = must('#shared');
 const picker = must('#picker');
 // Every preset and family button on the page, in the picker or not.
 const presetButtons = [...document.querySelectorAll<HTMLButtonElement>('button[data-preset]')];
@@ -45,13 +44,15 @@ const familyButtons = [...document.querySelectorAll<HTMLButtonElement>('button[d
 const fields = Object.fromEntries(
   SEEDS.map((k) => [k, must<HTMLInputElement>(`#seed-${k}`)]),
 ) as Record<Seed, HTMLInputElement>;
-const chips = Object.fromEntries(
-  SEEDS.map((k) => [k, must('.chip', fields[k].closest('.hexfield') ?? picker)]),
-) as Record<Seed, HTMLElement>;
-// The native color picker inside each field's swatch.
+// The native color picker at the start of each field. Fireproof's script keeps it and the field in step while the
+// visitor uses either, and sends their events on the field.
 const picks = Object.fromEntries(
-  SEEDS.map((k) => [k, must<HTMLInputElement>('input[type=color]', chips[k])]),
+  SEEDS.map((k) => [
+    k,
+    must<HTMLInputElement>('input[type=color]', fields[k].parentElement ?? picker),
+  ]),
 ) as Record<Seed, HTMLInputElement>;
+const seedMsg = must('#seed-msg');
 const faintMsg = must('#faint-msg');
 const accentFgMsg = must('#accent-fg-msg');
 const accentBgMsg = must('#accent-bg-msg');
@@ -75,8 +76,8 @@ function choose(seeds: Seeds): void {
 /**
  * The fields' invalid marks (the pattern's `:user-invalid`, so an empty field counts only once the
  * visitor left it), the warnings when bg and fg are too close or the accent is too close to
- * either, and each swatch and color picker: the typed color while it is valid but not applied yet,
- * else the applied seed.
+ * either, and each color picker: the typed color while it is valid but not applied yet, else the
+ * applied seed.
  */
 function renderFields(): void {
   const bg = normalizeSeed(fields.bg.value);
@@ -98,11 +99,9 @@ function renderFields(): void {
     else note = nearBg ? 'accent-bg-msg' : nearFg ? 'accent-fg-msg' : null;
     if (note) input.setAttribute('aria-describedby', note);
     else input.removeAttribute('aria-describedby');
-    const v = normalizeSeed(input.value);
-    const shown = v && v !== applied[k] ? v : null;
-    chips[k].style.setProperty('--c', shown ?? `var(--seed-${k})`);
-    picks[k].value = (shown ?? applied[k]).toLowerCase();
+    picks[k].value = (normalizeSeed(input.value) ?? applied[k]).toLowerCase();
   }
+  seedMsg.hidden = !SEEDS.some((k) => fields[k].hasAttribute('aria-invalid'));
   faintMsg.hidden = !faint;
   accentBgMsg.hidden = !nearBg;
   accentFgMsg.hidden = !nearFg;
@@ -153,9 +152,7 @@ function sync(seeds: Seeds): void {
   const name = presetOf(seeds) ?? 'custom';
   themeButton.setAttribute('aria-label', presetLabel({ name, ...seeds }));
   themeName.textContent = name;
-  const differs = sharedDiffers();
-  sharedLine.hidden = !differs;
-  const choice = differs ? { token: tokenOf(seeds) } : ownChoice();
+  const choice = sharedDiffers() ? { token: tokenOf(seeds) } : ownChoice();
   for (const b of presetButtons) {
     b.setAttribute('aria-pressed', String('token' in choice && b.dataset.preset === choice.token));
   }
@@ -164,7 +161,7 @@ function sync(seeds: Seeds): void {
     const on = 'pair' in choice && choice.pair[0] === f?.dark && choice.pair[1] === f.light;
     b.setAttribute('aria-pressed', String(on));
   }
-  for (const el of document.querySelectorAll<HTMLElement>('.seedlist [data-seed]')) {
+  for (const el of document.querySelectorAll<HTMLElement>('[data-seed]')) {
     const k = el.dataset.seed;
     if (k === 'bg' || k === 'fg' || k === 'accent') el.textContent = seeds[k];
   }
@@ -180,7 +177,6 @@ function currentLink(): string {
 
 picker.addEventListener('toggle', (e) => {
   const open = (e as ToggleEvent).newState === 'open';
-  themeButton.setAttribute('aria-expanded', String(open));
   // `toggle` is queued, so typing can land before it; an edit waiting on its debounce is kept.
   if (open) {
     if (!pending) fillFields(true);
@@ -240,15 +236,6 @@ for (const k of SEEDS) {
     e.preventDefault();
     fillFrom(seeds);
   });
-  // Dragging in the native picker fires `input` continuously; the field's debounce paces it.
-  picks[k].addEventListener('input', () => {
-    input.value = picks[k].value.toUpperCase();
-    edited();
-  });
-  picks[k].addEventListener('change', () => {
-    input.value = picks[k].value.toUpperCase();
-    commit(true);
-  });
 }
 
 /** Puts `seeds` in the three fields, to apply like typed colors. */
@@ -279,20 +266,24 @@ importField.addEventListener('input', () => {
   importMsg.hidden = true;
 });
 
-for (const b of document.querySelectorAll<HTMLButtonElement>('[data-action=copy-link]')) {
-  b.addEventListener('click', async () => {
-    if (await copyText(currentLink())) flash(b, 'Link copied');
-  });
-}
+// The address and the theme change all the time, so the link is made when it is asked for: on the window, before
+// Fireproof's script reads it on the document.
+addEventListener(
+  'click',
+  (e) => {
+    const button = (e.target as Element).closest<HTMLElement>('[data-copy-link]');
+    if (button) button.dataset.fpCopy = currentLink();
+  },
+  true,
+);
 
-must('[data-action=keep-shared]', sharedLine).addEventListener('click', () => {
+must('[data-action=keep-shared]', sharedNotice).addEventListener('click', () => {
   const shared = sharedTheme();
-  if (shared) saveTheme(shared.seeds);
-  sync(currentSeeds());
+  if (shared) choose(shared.seeds);
   themeButton.focus();
 });
 
-must('[data-action=drop-shared]', sharedLine).addEventListener('click', () => {
+must('[data-action=drop-shared]', sharedNotice).addEventListener('click', () => {
   clearShared();
   applyTheme(ownTheme().seeds);
   themeButton.focus();

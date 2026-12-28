@@ -1,0 +1,56 @@
+---
+/** The numbered Sources list, in Fireproof's footnotes. Only what the caption cites has a way back to it. */
+import Footnote from '@fireproofed/design/astro/Footnote.astro';
+import { captionSources, type Piece } from '../lib/content';
+
+interface Props {
+  piece: Piece;
+}
+const { piece: p } = Astro.props;
+const cited = new Set(captionSources(p)?.items.map((c) => c.n) ?? []);
+const notes = p.sources.map((s, i) => ({
+  n: i + 1,
+  author: s.author,
+  name: s.title ?? s.topic,
+  work: s.title !== undefined,
+  lang: s.lang,
+  url: s.url,
+  year: s.year === undefined ? '' : `${s.author || s.title || s.topic ? ', ' : ''}${s.year}`,
+  sep: s.author && (s.title || s.topic) ? ', ' : '',
+}));
+type Note = (typeof notes)[number];
+---
+
+<div class="fp-footnotes sources">
+  <ol role="list">
+    {
+      notes.map((f) => {
+        const Row = cited.has(f.n) ? Footnote : 'li';
+        const name = (n: Note) => (n.work ? <i lang={n.lang}>{n.name}</i> : <span lang={n.lang}>{n.name}</span>);
+        return (
+          <Row id={`fn${f.n}`}>{f.url && !f.name ? <a href={f.url}>{f.author}</a> : f.author}{f.sep}{f.name && (f.url ? <a href={f.url}>{name(f)}</a> : name(f))}{f.year}.</Row>
+        );
+      })
+    }
+  </ol>
+</div>
+
+<style>
+  /* Under a heading of their own they need no line and no space above them. */
+  .sources {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  ol {
+    list-style-type: decimal;
+  }
+  .sources :global(li > a:not(.fp-footnotes-back)) {
+    text-decoration: underline var(--fp-rule-control) var(--fp-hair);
+    text-underline-offset: 0.25em;
+  }
+  .sources :global(li > a:not(.fp-footnotes-back):hover) {
+    color: var(--fp-text-strong);
+    text-decoration-color: currentColor;
+  }
+</style>

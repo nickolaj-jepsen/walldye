@@ -1,4 +1,4 @@
-/** Typography for the words visitors read: curled quotes, and the notes' italics, acronyms and figures. */
+/** Typography for the words visitors read: curled quotes, and the notes' italics. */
 
 type Meta = Record<string, unknown>;
 
@@ -46,27 +46,7 @@ export function typesetMeta(meta: Meta): Meta {
   return out;
 }
 
-/** Notes HTML with `<em>` as `<i>` (italics mark titles), acronyms in `<abbr>` and letter-like figures (Z64, 5.5) in `.lnum`; tags, entities and code are left alone. */
+/** Notes HTML with `<em>` as `<i>`: italics mark titles of works. */
 export function typesetNotes(html: string): string {
-  const skip = /^<(\/?)(code|pre|abbr|kbd|samp)\b/i;
-  let depth = 0;
-  return html
-    .replace(/<(\/?)em>/g, '<$1i>')
-    .split(/(<[^>]+>|&#?\w+;)/)
-    .map((part) => {
-      if (part.startsWith('&')) return part;
-      if (part.startsWith('<')) {
-        const m = skip.exec(part);
-        if (m) depth += m[1] ? -1 : 1;
-        return part;
-      }
-      if (depth > 0) return part;
-      return part
-        .replace(/\b[A-Z]{2,}\b/g, '<abbr>$&</abbr>')
-        .replace(
-          /\b(?:(?=[A-Za-z]*\d)(?=\d*[A-Za-z])[A-Za-z\d]+|\d+\.\d+|\d+ ?× ?\d+)\b/g,
-          '<span class="lnum">$&</span>',
-        );
-    })
-    .join('');
+  return html.replace(/<(\/?)em>/g, '<$1i>');
 }

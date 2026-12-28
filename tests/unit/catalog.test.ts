@@ -67,12 +67,9 @@ describe('loadFeatured', () => {
 });
 
 describe('typesetNotes', () => {
-  it('sets italics, acronyms and letter-like figures, leaving code alone', () => {
-    expect(typesetNotes('<p><em>Apollo</em> by NASA on a Z64 at 5.5, 16 × 9</p>')).toBe(
-      '<p><i>Apollo</i> by <abbr>NASA</abbr> on a <span class="lnum">Z64</span> at <span class="lnum">5.5</span>, <span class="lnum">16 × 9</span></p>',
-    );
-    expect(typesetNotes('<code>NASA 5.5</code> &amp; ESA')).toBe(
-      '<code>NASA 5.5</code> &amp; <abbr>ESA</abbr>',
+  it('sets titles in italics that are no emphasis', () => {
+    expect(typesetNotes('<p><em>Apollo</em> by <strong>NASA</strong></p>')).toBe(
+      '<p><i>Apollo</i> by <strong>NASA</strong></p>',
     );
   });
 });

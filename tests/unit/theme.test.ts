@@ -1,26 +1,20 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import fireproofTheme from '@fireproofed/design/theme.json';
 import { describe, expect, it } from 'vitest';
 import {
   contrast,
-  cssVars,
-  DIM,
-  deriveTheme,
   distance,
-  FIREPROOF,
-  GUARDED,
-  guard,
   isLight,
-  luminance,
-  mix,
   normalizeSeed,
   normalizeSeeds,
   PRESETS,
   parseToken,
   presetOf,
+  regimeOf,
   roundHalfEven,
   type Seeds,
-  themeTokens,
+  siteTheme,
   tokenOf,
 } from '../../src/lib/theme';
 
@@ -56,11 +50,6 @@ describe('number helpers', () => {
     ]);
   });
 
-  it('mixes with half-even rounding: derived accent_3 of the fireproof seeds is #764233', () => {
-    expect(mix('#CF6A4C', '#1C1B1A', 0.5)).toBe('#764233');
-    expect(deriveTheme({ ...PRESETS.fireproof }).accent_3).toBe('#764233');
-  });
-
   it('measures OKLab distance: 0 for equal colors, 1 from black to white, symmetric', () => {
     expect(distance('#CF6A4C', '#cf6a4c')).toBe(0);
     expect(distance('#000000', '#FFFFFF')).toBeCloseTo(1, 6);
@@ -73,22 +62,6 @@ describe('number helpers', () => {
     expect(isLight('#808080', '#808080')).toBe(false);
     expect(isLight('#787878', '#777777')).toBe(true);
     expect(isLight('#777777', '#787878')).toBe(false);
-  });
-});
-
-describe('derive_theme (c)', () => {
-  it('pins fireproof and derives its 1-unit neighbor', () => {
-    expect(themeTokens(normalizeSeeds({ bg: '#1c1b1a', fg: 'dad8ce', accent: '#CF6A4C' }))).toEqual(
-      FIREPROOF,
-    );
-    const near = themeTokens(normalizeSeeds({ bg: '#1C1B1B', fg: '#DAD8CE', accent: '#CF6A4C' }));
-    expect(near.accent_1).not.toBe(FIREPROOF.accent_1);
-    expect(deriveTheme({ ...PRESETS.fireproof, ...FIREPROOF })).toEqual(FIREPROOF);
-  });
-
-  it('rejects missing seeds and unknown tokens', () => {
-    expect(() => deriveTheme({ bg: '#000000', fg: '#FFFFFF' } as Seeds)).toThrow(/accent/);
-    expect(() => deriveTheme({ ...PRESETS.nord, shadow: '#000000' } as Seeds)).toThrow(/shadow/);
   });
 });
 
@@ -135,122 +108,45 @@ describe('theme tokens (e)', () => {
   });
 });
 
-/** Custom properties of the first `selector {` block in `css`, comments removed. */
-function block(css: string, selector: string): Record<string, string> {
-  const start = css.indexOf(`${selector} {`);
-  expect(start, selector).toBeGreaterThanOrEqual(0);
-  const body = css.slice(start, css.indexOf('}', start));
-  return Object.fromEntries(
-    [...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]),
-  );
-}
-
-function resolveVars(props: Record<string, string>): Record<string, string> {
-  const out: Record<string, string> = {};
-  const value = (v: string): string => {
-    const ref = /^var\((--[\w-]+)\)$/.exec(v);
-    return ref ? value(props[ref[1]]) : v;
-  };
-  for (const [k, v] of Object.entries(props)) out[k] = value(v);
-  return out;
-}
-
-describe('site CSS', () => {
-  const css = readFileSync(`${ROOT}src/styles/site.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  const root = block(css, ':root');
-  const light = {
-    ...root,
-    ...block(css, ':root:not([data-regime])'),
-    ...block(css, '[data-regime="light"]'),
-  };
-
-  it('fireproof reproduces the pinned :root block of site.css', () => {
-    const want = resolveVars(root);
-    const got = cssVars(PRESETS.fireproof);
-    expect(Object.keys(got).sort()).toEqual(Object.keys(want).sort());
-    expect(got).toEqual(want);
+describe('siteTheme', () => {
+  it('keeps the raw seeds and says which of the two themes it is', () => {
+    const { theme, vars } = siteTheme(PRESETS['solarized-light']);
+    expect(theme).toBe('light');
+    expect(vars['--seed-bg']).toBe('#FDF6E3');
+    expect(vars['--seed-fg']).toBe('#586E75');
+    expect(vars['--seed-accent']).toBe('#CB4B16');
   });
 
-  it('flexoki-light reproduces the light block of site.css', () => {
-    expect(cssVars(PRESETS['flexoki-light'])).toEqual(resolveVars(light));
+  it('is Fireproof itself in fireproof', () => {
+    const { theme, vars } = siteTheme(PRESETS.fireproof);
+    expect(theme).toBe('dark');
+    for (const [role, value] of Object.entries(fireproofTheme.dark.roles))
+      expect(vars[`--fp-${role.replace(/[A-Z\d]/g, (c) => `-${c.toLowerCase()}`)}`]).toBe(
+        `#${value}`,
+      );
   });
-});
 
-describe('contrast guard (d)', () => {
-  const themes: Seeds[] = [...Object.values(PRESETS), ...randomSeeds(1000)];
+  it('agrees with the wallpapers on what a light theme is', () => {
+    for (const seeds of [...Object.values(PRESETS), ...randomSeeds(500)])
+      expect(siteTheme(seeds).theme).toBe(regimeOf(seeds));
+  });
 
-  it('holds for every guarded role over the presets and 1000 random triples', () => {
+  it('keeps text, links and controls readable in every theme', () => {
     const failures: string[] = [];
-    for (const seeds of themes) {
-      const vars = cssVars(seeds);
-      const t = themeTokens(seeds);
-      for (const [prop, token, surface, min] of GUARDED) {
-        const got = vars[prop];
-        if (contrast(got, t[surface]) < min)
-          failures.push(`${tokenOf(seeds)} ${prop} ${got} on ${surface}`);
-        if (got !== t[token] && contrast(t[token], t[surface]) >= min)
-          failures.push(`${tokenOf(seeds)} ${prop} nudged needlessly`);
+    for (const seeds of [...Object.values(PRESETS), ...randomSeeds(500)]) {
+      const { vars } = siteTheme(seeds);
+      for (const [role, min] of [
+        ['text', 4.5],
+        ['text-soft', 4.5],
+        ['text-quiet', 4.5],
+        ['accent-ink', 4.5],
+        ['rule-control', 3],
+        ['focus', 3],
+      ] as const) {
+        const got = vars[`--fp-${role}`];
+        if (contrast(got, vars['--fp-bg']) < min) failures.push(`${tokenOf(seeds)} ${role} ${got}`);
       }
     }
     expect(failures).toEqual([]);
-  });
-
-  it('nudges no further than needed, towards the pole that contrasts more', () => {
-    const next = rng(7);
-    let nudged = 0;
-    for (const seeds of themes.slice(0, 300)) {
-      const t = themeTokens(seeds);
-      for (const surface of [t.bg, t.bg_alt]) {
-        const c = t.accent;
-        const min = next() < 0.5 ? 3 : 4.5;
-        const got = guard(c, surface, min);
-        if (got === c) continue;
-        nudged++;
-        const pole =
-          contrast('#000000', surface) >= contrast('#FFFFFF', surface) ? '#000000' : '#FFFFFF';
-        // The first passing step of a 1/512 scan bounds how far the smallest t can have moved.
-        let scan = pole;
-        for (let i = 1; i <= 512; i++) {
-          const m = mix(c, pole, i / 512);
-          if (contrast(m, surface) >= min) {
-            scan = m;
-            break;
-          }
-        }
-        const moved = Math.abs(luminance(got) - luminance(c));
-        expect(moved).toBeLessThanOrEqual(Math.abs(luminance(scan) - luminance(c)) + 1e-12);
-        expect(
-          (luminance(got) - luminance(c)) * (luminance(pole) - luminance(c)),
-        ).toBeGreaterThanOrEqual(0);
-      }
-    }
-    expect(nudged).toBeGreaterThan(50);
-  });
-
-  it('keeps a disabled label at 4.5:1, faded only as far as that allows', () => {
-    const failures: string[] = [];
-    for (const seeds of themes) {
-      const v = cssVars(seeds);
-      const bg = themeTokens(seeds).bg;
-      const faded = mix(v['--text-2'], bg, DIM);
-      if (contrast(v['--text-dim'], bg) < 4.5)
-        failures.push(`${tokenOf(seeds)} --text-dim ${v['--text-dim']}`);
-      if (v['--text-dim'] !== faded && contrast(faded, bg) >= 4.5)
-        failures.push(`${tokenOf(seeds)} --text-dim nudged needlessly`);
-    }
-    expect(failures).toEqual([]);
-    // solarized-light's guarded --text-2 has no room to fade.
-    const sol = cssVars(PRESETS['solarized-light']);
-    expect(contrast(mix(sol['--text-2'], sol['--bg'], DIM), sol['--bg'])).toBeLessThan(3);
-  });
-
-  it('switches the rules one gray step up in the light regime', () => {
-    const dark = cssVars(PRESETS.nord);
-    const t = themeTokens(PRESETS.nord);
-    expect([dark['--rule'], dark['--rule-strong']]).toEqual([t.ui_alt, t.ui_hi]);
-    const light = cssVars(PRESETS['solarized-light']);
-    const l = themeTokens(PRESETS['solarized-light']);
-    expect([light['--rule'], light['--rule-strong']]).toEqual([l.ui, l.ui_alt]);
-    expect(light['--seed-bg']).toBe('#FDF6E3');
   });
 });

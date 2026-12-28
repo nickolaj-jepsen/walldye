@@ -9,12 +9,13 @@
 
 import { faviconUrl } from '../../lib/favicon';
 import { type Pair, SYSTEM_PAIR } from '../../lib/presets';
-import { cssVars, parseToken, regimeOf, type Seeds, tokenOf } from '../../lib/theme';
+import { parseToken, type Seeds, siteTheme, tokenOf } from '../../lib/theme';
 
 export const STORAGE_KEY = 'walldye.theme';
 /** Dispatched on `document` after applyTheme(); `detail` is the applied theme's canonical token. */
 export const THEME_EVENT = 'walldye:theme';
 const LIGHT_QUERY = '(prefers-color-scheme: light)';
+const CONTRAST_QUERY = '(prefers-contrast: more)';
 const PAIR_PREFIX = 'pair:';
 
 export type ThemeSource = 'shared' | 'saved' | 'system';
@@ -63,9 +64,9 @@ function resolved(seeds: Seeds, source: ThemeSource): ResolvedTheme {
   return { token: tokenOf(seeds), seeds, source };
 }
 
-function systemLight(): boolean {
+function systemAsks(query: string): boolean {
   try {
-    return globalThis.matchMedia(LIGHT_QUERY).matches;
+    return globalThis.matchMedia(query).matches;
   } catch {
     return false;
   }
@@ -73,7 +74,7 @@ function systemLight(): boolean {
 
 /** The seeds `pair` shows under the system scheme; both tokens must parse. */
 function pairSeeds(pair: Pair): Seeds {
-  return parseToken(pair[systemLight() ? 1 : 0]) as Seeds;
+  return parseToken(pair[systemAsks(LIGHT_QUERY) ? 1 : 0]) as Seeds;
 }
 
 /** The pair a localStorage value holds, as canonical tokens, or null. */
@@ -168,29 +169,32 @@ export function clearShared(): void {
 }
 
 /**
- * Sets every site color property (cssVars) inline on <html>, plus `data-regime` and `data-theme`
- * (the canonical token, which currentSeeds() reads back), points `#favicon` at the icon in `seeds`,
- * then dispatches THEME_EVENT.
+ * Sets every site color property (siteTheme) inline on <html>, plus `data-theme` (light or dark, for Fireproof),
+ * `data-seeds` (the canonical token, which currentSeeds() reads back) and `data-shared` while a shared theme
+ * differs from the visitor's own, points `#favicon` at the icon in `seeds`, then dispatches THEME_EVENT.
  */
 export function applyTheme(seeds: Seeds): void {
   const root = globalThis.document.documentElement;
   const token = tokenOf(seeds);
-  for (const [prop, value] of Object.entries(cssVars(seeds))) root.style.setProperty(prop, value);
-  root.dataset.regime = regimeOf(seeds);
-  root.dataset.theme = token;
+  const { theme, vars } = siteTheme(seeds, systemAsks(CONTRAST_QUERY) ? 'more' : undefined);
+  for (const [prop, value] of Object.entries(vars)) root.style.setProperty(prop, value);
+  root.dataset.theme = theme;
+  root.dataset.seeds = token;
+  root.toggleAttribute('data-shared', sharedDiffers());
   globalThis.document.getElementById('favicon')?.setAttribute('href', faviconUrl(seeds));
   globalThis.document.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: token }));
 }
 
 /**
- * Re-resolves and applies the theme when the system color scheme changes and when the page comes back
- * from the back/forward cache, where storage may have changed meanwhile. It applies even when the theme
+ * Re-resolves and applies the theme when the system color scheme or contrast changes and when the page
+ * comes back from the back/forward cache, where storage may have changed meanwhile. It applies even when the theme
  * is unchanged, so THEME_EVENT listeners re-check what depends on the system theme.
  */
 export function followChanges(): void {
   const again = () => applyTheme(resolveTheme().seeds);
   try {
-    globalThis.matchMedia(LIGHT_QUERY).addEventListener('change', again);
+    for (const query of [LIGHT_QUERY, CONTRAST_QUERY])
+      globalThis.matchMedia(query).addEventListener('change', again);
   } catch {
     // No matchMedia: nothing to follow.
   }
