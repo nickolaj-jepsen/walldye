@@ -591,17 +591,6 @@ async function record(browser: Browser, master: string, stills: string | null): 
       });
     });
   });
-  // `astro preview` has the browser revalidate every stylesheet, so the one that opts in to view transitions can
-  // come after the first render, and the browser then skips the transition. On walldye.com they are cached.
-  await ctx.route(
-    (url) => !/\.\w+$/.test(url.pathname),
-    async (route) => {
-      const response = await route.fetch();
-      const html = await response.text();
-      const optIn = '<style>@view-transition{navigation:auto}</style>';
-      await route.fulfill({ response, body: html.replace('</title>', `</title>${optIn}`) });
-    },
-  );
   const page = await ctx.newPage();
   const reel = new Reel(master);
   const film = new Film(page, reel, { up: await cursor(S), down: await cursor(S * 0.86) }, stills);

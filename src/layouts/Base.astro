@@ -53,6 +53,8 @@ const transitionBoot = await inlineScript('transition');
     <script is:inline set:html={themeBoot} />
     {/* The transition boot runs here: pagereveal fires at the first render, before the page modules run. */}
     <script is:inline set:html={transitionBoot} />
+    {/* As in Fireproof's stylesheet, which can come after the first render, when the browser decides on the transition. */}
+    <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
     <title>{docTitle}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
