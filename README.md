@@ -2,7 +2,7 @@
 
 Procedural wallpapers, each a small Python script, recolored to any three colors you pick. Browse and download them at [walldye.com](https://walldye.com).
 
-[![The walldye.com index recolored in several themes, then one wallpaper opened and downloaded.](.github/promo.webp)](https://walldye.com)
+[![The walldye.com index recolored in several themes and in colors typed by hand, then one wallpaper opened and downloaded.](.github/promo.webp)](https://walldye.com)
 
 ## Run it
 
