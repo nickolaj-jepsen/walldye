@@ -25,7 +25,7 @@ walldye is a catalog of procedural SVG wallpapers. Each piece is a small Python 
 - `wallpapers/taxonomy.yaml`: the allowed facet values for meta.yaml, each with the words the site shows for it, and the credit name of each model id.
 - `wallpapers/featured.yaml`: the pieces the index opens on, in order, chosen by the owner.
 - `src/`: the site. `src/lib/` is pure code any side may import (no DOM, Node or Astro runtime). Its TypeScript ports of Python code share fixtures with pytest in `src/lib/__fixtures__/`, and `src/lib/labels.ts` has the words visitors see for the facets and licenses (taxonomy.yaml has those for facet values and models). `src/client/` runs only in the browser, `src/server/` only at build time.
-- `scripts/fonts/`: rebuilds the subset fonts in `src/assets/fonts/`.
+- `vendor/`: the packed build of Fireproof, the design system the site is made of (docs/site.md, Fireproof).
 - `scripts/views/`: fetches the daily page views onto the `stats` branch, checked out as `stats/` (docs/deploy.md).
 - `flake.nix`: the Nix package, `mkWallpaper` and the dev shell. The Python environment comes from `uv.lock` through uv2nix.
 - `wrangler.jsonc`: the Worker that serves `dist/` at walldye.com, deployed by CI.
@@ -40,7 +40,7 @@ walldye is a catalog of procedural SVG wallpapers. Each piece is a small Python 
 
 - Build output is never committed; CI renders it. Locally, run `uv run walldye build --all` (drafts included, which `astro dev` shows) and `scripts/fixtures/regen.py` before `pnpm dev` or `pnpm test`.
 - Anything a visitor reads (meta.yaml titles, descriptions and notes, design.py docstrings and comments, site text, aria-labels and alt text) follows the Copy rules in `docs/wallpapers.md` and the Voice section of `docs/site.md`: no color names, no theme roles as nouns, no internal terms, no evaluative adjectives.
-- Site styling stays inside the system in `docs/site.md`: tokens from `src/styles/site.css`, the 8px rhythm, and none of its Rejected patterns.
+- Site styling stays inside the system in `docs/site.md`: Fireproof's components and tokens first, `src/styles/site.css` only for what Fireproof doesn't have, and none of its Rejected patterns.
 - All Python, including ` ```python ` blocks in Markdown, passes `ruff format` and `ruff check` (fix findings, no blanket `noqa`), and Pyrefly at its level: 0 errors in the library. The prek hook and CI run them; `walldye check` does not.
 - All TypeScript passes `pnpm lint` (Biome; fix findings, a `biome-ignore` only with its reason) and `pnpm check`. `.astro` files are left to `astro check`: Biome does not format them.
 

@@ -1,4 +1,4 @@
-/* Fireproof tokens from src/styles/site.css; --mat, --keep, --edit and --drop are this tool's own. */
+/* The fireproof preset's tokens (walldye/_theme.py); --mat, --keep, --edit and --drop are this tool's own. */
 :root {
   color-scheme: dark;
   --bg: #1c1b1a;
