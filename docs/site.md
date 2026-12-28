@@ -32,13 +32,14 @@ How walldye.com looks and what it says. The site is made of Fireproof, a design 
 | Versions, chosen by looking | `Controls.astro` | Radios with a picture each; drawn as the small pictures of Fireproof's gallery |
 | Dot leaders | `site.css`, `.leader` | A book index's look, for the filter and the picker's themes |
 | Swatch buttons | `site.css`, `.themes` and `.presets` | `Swatches` in a button; the chosen one has Fireproof's accent mark under it |
-| Filter open beside the grid | `site.css` | Fireproof does this for a nav alone |
+| Filter beside the grid | `site.css`, `#filter` | A panel of Fireproof's (`Popover`) that is a plain part of the page where the page is wide enough |
+| Links in the footer on a phone | `site.css`, `SiteLinks.astro` | Fireproof's masthead gives them a row of their own there |
 | Line numbers in the source code | `SourceCode.astro` | Fireproof's `Code` has none |
 
 ## 5. Layout
 
-- The page is Fireproof's `Page`, at most `--fp-wide` (110rem here) wide, with a gutter and no footer.
-- The index has the filter in the rail at the start and the grid in all of the rest. Where the page has under 67rem the filter folds above the grid, its summary lists the active terms, and the button after it ("Show 31 wallpapers") closes it.
+- The page is Fireproof's `Page`, at most `--fp-wide` (110rem here) wide, with a gutter. Only a phone has a footer: it holds About and GitHub, which the masthead has everywhere else, so that the header is one row there.
+- The index has the filter in the rail at the start and the grid in all of the rest. Where the page has under 67rem the filter is a panel over the grid, and a button at the end of the heading's row opens it. "Show 31 wallpapers" stays at the bottom of the panel and closes it. The active terms then stand above the grid, beside "Clear the filter".
 - A grid's columns are at least `--fp-grid-min` wide: wider for the wide shapes, narrower for the tall ones, which take two columns on phones.
 - On the detail page the plate spans the content width, capped so that the plate, the title, the attribution and Download fit one screen. On phones a tall shape takes the plate's shape instead, capped the same way. Below it the words are at the left and the controls at the right, in Fireproof's compact density. The controls don't stay in view as a rail of links would: they are taller than most windows.
 - Source order is words, controls, notes, so on a phone the export panel comes straight after the words.
@@ -46,9 +47,11 @@ How walldye.com looks and what it says. The site is made of Fireproof, a design 
 | Query | Changes |
 |---|---|
 | Container 67rem | Fireproof's: the filter stands beside the grid. |
+| `max-width: 45rem` | Where Fireproof's masthead would give its links a second row: About and GitHub move to the footer, and the page starts closer to the header. |
 | `max-width: 60rem` | The panel goes under the words, the motif's ranges move up to the plate, a tall shape fills the plate, and the crop is shown on a small map in the panel (`NARROW_QUERY` in `src/client/screen.ts`). |
 | `max-width: 60rem` and `pointer: coarse` | The index's color row is one line that scrolls sideways. |
-| `max-width: 28rem` | "for your screen" is left out beside the first Download. |
+| `max-width: 28rem` | "for your screen" is left out beside the first Download, and the filter's 6 shapes stand closer, in one row down to 360px. |
+| `max-width: 22rem` | The Filter button and the panel's Clear have no icon. |
 | `prefers-reduced-motion: no-preference` | The fade when a plate is recolored. |
 
 ## 6. Components
@@ -88,7 +91,7 @@ The rules each one keeps; what it does is in its `.astro` file and its client mo
 
 ### 6.6 About and 404
 
-- About: a few short paragraphs. No piece counts, colophon or font credits; the site has no footer.
+- About: a few short paragraphs. No piece counts, colophon or font credits.
 - The 404 page: "Not found", one sentence and a link to the index.
 
 ### 6.7 Forced colors and no JavaScript
@@ -110,7 +113,7 @@ Visible copy is the page text, aria-labels, alt text and meta descriptions, plus
 
 Beyond what §1 and §7 rule out:
 
-- Hero sections, taglines with calls to action, cards, gradient text, pill chips, plate numbers, a footer.
+- Hero sections, taglines with calls to action, cards, gradient text, pill chips, plate numbers, a footer beyond the phone's two links.
 - Full capitals for headings or acronyms.
 - Focus suppression without a replacement.
 - `display: none` on a live region at any width.

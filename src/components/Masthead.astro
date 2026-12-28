@@ -3,6 +3,7 @@
 import Button from '@fireproofed/design/astro/Button.astro';
 import Masthead from '@fireproofed/design/astro/Masthead.astro';
 import Swatches from '@fireproofed/design/astro/Swatches.astro';
+import SiteLinks from './SiteLinks.astro';
 import { DEFAULT_PRESET, presetLabel } from '../lib/presets';
 
 interface Props {
@@ -13,8 +14,7 @@ const { current } = Astro.props;
 ---
 
 <Masthead name="Walldye">
-  <a href="/about" aria-current={current === 'about' ? 'page' : undefined}>About</a>
-  <a href="https://github.com/nickolaj-jepsen/walldye">GitHub</a>
+  <SiteLinks {current} />
   <Button slot="end" variant="underline" id="theme-button" popovertarget="picker" aria-label={presetLabel(DEFAULT_PRESET)}>
     <span data-theme-name>{DEFAULT_PRESET.name}</span>
     <Swatches colors={['var(--seed-bg)', 'var(--seed-fg)', 'var(--seed-accent)']} />

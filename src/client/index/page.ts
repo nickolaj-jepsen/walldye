@@ -42,9 +42,10 @@ const sorts = [...form.querySelectorAll<HTMLInputElement>('input[name=sort]')];
 const shapes = [...form.querySelectorAll<HTMLInputElement>('input[name=shape]')];
 const status = must('#result-count');
 const shownCount = must('.shown', status);
-const summary = must('.filter .state');
-const details = must<HTMLDetailsElement>('details.filter');
-const showResults = must<HTMLButtonElement>('#show-results', details);
+const active = must('.active .state', plates);
+const panel = must('#filter');
+const filterButton = must('#filter-button', plates);
+const showResults = must<HTMLButtonElement>('#show-results', panel);
 // The server checks the build's first order.
 const firstSort = sorts.find((r) => r.defaultChecked)?.value;
 const defaults: FilterDefaults = {
@@ -90,7 +91,7 @@ function apply(): void {
     (b) => b.closest('label')?.querySelector('.term')?.textContent ?? b.value,
   );
   if (needle) terms.unshift(`“${needle}”`);
-  summary.textContent = terms.join(', ');
+  active.textContent = terms.join(', ');
 
   const sorted = ordered(items, s.sort);
   if (sorted.some((it, i) => grid.children[i] !== it.li)) grid.append(...sorted.map((it) => it.li));
@@ -115,18 +116,18 @@ form.addEventListener('change', apply);
 form.addEventListener('reset', () => {
   const shape = shapes.find((r) => r.checked);
   // The button goes away with what it cleared.
-  const focused = document.activeElement?.matches('.clear');
+  const focused = document.activeElement?.closest('.clear');
   setTimeout(() => {
     if (shape) shape.checked = true;
     apply();
-    if (focused) (search.checkVisibility() ? search : must('summary', details)).focus();
+    if (!focused) return;
+    // In the panel not the search field, which would bring up a phone's keyboard.
+    if (panel.matches(':popover-open')) showResults.focus();
+    else (search.checkVisibility() ? search : filterButton).focus();
   });
 });
 
-// Where the filter folds, close it and scroll its summary to the top.
-showResults.addEventListener('click', () => {
-  details.open = false;
-  const toggle = must('summary', details);
-  toggle.focus({ preventScroll: true });
-  toggle.scrollIntoView({ block: 'nearest' });
+// Beside the grid the filter is no panel and has no button, so it can't stay open as one when the window grows.
+addEventListener('resize', () => {
+  if (panel.matches(':popover-open') && !filterButton.checkVisibility()) panel.hidePopover();
 });

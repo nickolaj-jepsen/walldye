@@ -1,0 +1,11 @@
+---
+/** The site's links: in the masthead, and on a phone in the footer. */
+interface Props {
+  /** The one to mark as the current page. */
+  current?: 'about';
+}
+const { current } = Astro.props;
+---
+
+<a href="/about" aria-current={current === 'about' ? 'page' : undefined}>About</a>
+<a href="https://github.com/nickolaj-jepsen/walldye">GitHub</a>

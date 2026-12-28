@@ -2,7 +2,6 @@
 import { getCollection } from 'astro:content';
 import Button from '@fireproofed/design/astro/Button.astro';
 import Checkbox from '@fireproofed/design/astro/Checkbox.astro';
-import Details from '@fireproofed/design/astro/Details.astro';
 import Empty from '@fireproofed/design/astro/Empty.astro';
 import FieldSet from '@fireproofed/design/astro/FieldSet.astro';
 import Grid from '@fireproofed/design/astro/Grid.astro';
@@ -10,6 +9,7 @@ import Input from '@fireproofed/design/astro/Input.astro';
 import Page from '@fireproofed/design/astro/Page.astro';
 import PageMain from '@fireproofed/design/astro/PageMain.astro';
 import PageRail from '@fireproofed/design/astro/PageRail.astro';
+import Popover from '@fireproofed/design/astro/Popover.astro';
 import Section from '@fireproofed/design/astro/Section.astro';
 import Segmented from '@fireproofed/design/astro/Segmented.astro';
 import Swatches from '@fireproofed/design/astro/Swatches.astro';
@@ -40,31 +40,36 @@ const shapeBoot = await inlineScript('shape');
   <Page as="main" rail="start" class="index">
     <h1 class="fp-visually-hidden">Walldye</h1>
     <PageRail>
-      {/* Folded on a phone. Beside the grid it is open whatever its state is (site.css). */}
-      <Details class="filter">
-        <Fragment slot="summary">Filter <span class="state"></span></Fragment>
-        <form id="facets" class="facets" role="search" aria-label="Filter wallpapers" action="/" method="get">
-          <Input type="search" name="q" id="q" label="Search" placeholder="title, artist or description" autocomplete="off" />
-          <Segmented variant="underline" name="sort" label="Sort" options={sorts} value={sort} />
-          <Segmented variant="underline" name="shape" label="Shape" options={SITE_ASPECTS.map((a) => ({ value: aspectLabel(a), label: a }))} value="16x9" />
-          {
-            groups.map((g) => (
-              <FieldSet label={g.legend}>
-                <div>
-                  {g.entries.map((e) => (
-                    <Checkbox class="facet" name={g.facet} value={e.value} count={e.count}><span class="term">{e.label}</span></Checkbox>
-                  ))}
-                </div>
-              </FieldSet>
-            ))
-          }
-          <Button id="show-results">Show {total} {total === 1 ? 'wallpaper' : 'wallpapers'}</Button>
+      {/* Beside the grid it is a part of the page. Without the room for that it is a panel, which the button by the heading opens (site.css). */}
+      <Popover id="filter" aria-label="Filter" width="40rem">
+        <form id="facets" role="search" aria-label="Filter wallpapers" action="/" method="get">
+          <div class="facets">
+            <Input type="search" name="q" id="q" label="Search" placeholder="title or artist" autocomplete="off" />
+            <Segmented variant="underline" name="sort" label="Sort" options={sorts} value={sort} />
+            <Segmented variant="underline" name="shape" label="Shape" options={SITE_ASPECTS.map((a) => ({ value: aspectLabel(a), label: a }))} value="16x9" />
+            {
+              groups.map((g) => (
+                <FieldSet label={g.legend}>
+                  <div>
+                    {g.entries.map((e) => (
+                      <Checkbox class="facet" name={g.facet} value={e.value} count={e.count}><span class="term">{e.label}</span></Checkbox>
+                    ))}
+                  </div>
+                </FieldSet>
+              ))
+            }
+          </div>
+          <div class="done">
+            <Button id="show-results" popovertarget="filter" popovertargetaction="hide">Show {total} {total === 1 ? 'wallpaper' : 'wallpapers'}</Button>
+            <Button type="reset" variant="underline" icon="reset" class="clear">Clear</Button>
+          </div>
         </form>
-      </Details>
+      </Popover>
     </PageRail>
     <PageMain as="div">
       <Section id="wallpapers" title="Wallpapers" class="plates">
         <Fragment slot="count"><span id="result-count"><span class="shown">{total}</span><span class="fp-visually-hidden"> wallpapers</span></span></Fragment>
+        <Button slot="end" id="filter-button" variant="underline" icon="filter" popovertarget="filter">Filter</Button>
         <div slot="end" class="themes" role="group" aria-label="Colors">
           {/* One button per family, showing its theme for the system scheme (site.css picks the set). */}
           {FAMILIES.map((f) => (f.light ? <button type="button" data-family={f.name} aria-pressed={f.name === DEFAULT_FAMILY ? 'true' : 'false'} aria-label={f.name} title={f.name}><Swatches colors={presetColors(f.dark)} class="for-dark" /><Swatches colors={presetColors(f.light)} class="for-light" /></button> : <button type="button" data-preset={f.dark} aria-pressed="false" aria-label={f.name} title={f.name}><Swatches colors={presetColors(f.dark)} /></button>))}
@@ -72,7 +77,10 @@ const shapeBoot = await inlineScript('shape');
         </div>
         {/* The shape boot marks its parent, this section, with the start shape before first paint. */}
         <script is:inline set:html={shapeBoot} />
-        <Button type="reset" form="facets" variant="underline" icon="reset" class="clear">Clear the filter</Button>
+        <div class="active clear">
+          <span class="state"></span>
+          <Button type="reset" form="facets" variant="underline" icon="reset">Clear the filter</Button>
+        </div>
         <Empty title="No wallpaper matches">Try fewer filters or a shorter search.</Empty>
         <Grid class="grid">
           {entries.map((e) => <Plate piece={e.data} />)}

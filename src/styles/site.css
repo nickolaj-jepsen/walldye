@@ -95,21 +95,48 @@
   }
 }
 
+/* ---- header and footer ---- */
+
+/* From about here down (its own queries are 43rem and 40rem of what is inside it) Fireproof's masthead gives the links a row of their own. They are two that few need on every page, so on a
+   phone they end the page, and the one row that is left stays. */
+@media (min-width: 45.0625rem) {
+  .phone-links {
+    display: none;
+  }
+}
+@media (max-width: 45rem) {
+  .fp-masthead-nav {
+    display: none;
+  }
+  .fp-page {
+    padding-block-start: var(--fp-space-4);
+  }
+}
+@media (max-width: 43rem) and (min-height: 30.0625rem) {
+  /* Only the space above the words scrolls away. */
+  .fp-masthead {
+    inset-block-start: calc(-1 * var(--fp-space-3));
+  }
+  .fp-masthead::after {
+    animation-range: 0 var(--fp-space-3);
+  }
+}
+
 /* ---- index ---- */
 
 /* The grid takes all of the main part. */
 .index {
   --fp-column: 100%;
-
-  /* Between the folded filter and the grid. Beside each other there is one row. */
-  row-gap: var(--fp-space-4);
 }
 .facets {
   display: grid;
   gap: var(--fp-space-5);
 }
-.facet {
-  text-wrap: nowrap;
+/* Unless the text is so large that it needs a second line. */
+@media (min-width: 20rem) {
+  .facet {
+    text-wrap: nowrap;
+  }
 }
 .facet .fp-checkbox-count {
   display: flex;
@@ -120,36 +147,104 @@
   content: '';
   min-width: 1em;
 }
-.filter .state {
+.done {
+  display: flex;
+  align-items: center;
+  gap: var(--fp-space-5);
+}
+.active {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--fp-space-4);
+}
+.active .state {
   color: var(--fp-text-soft);
-  font-weight: var(--fp-weight-text);
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
 }
 @container (min-width: 67rem) {
-  /* Beside the grid the filter is always there, with nothing to press. A browser that can't open it from CSS keeps the summary. */
-  @supports selector(::details-content) {
-    .filter::details-content {
-      block-size: auto;
-      overflow-y: visible;
-      opacity: 1;
-      content-visibility: visible;
-      transition: none;
-    }
-    .filter > .fp-details-summary,
-    #show-results {
-      display: none;
-    }
-    .filter > .fp-details-body {
-      padding-block-end: 0;
-    }
+  /* Beside the grid the filter is always there, with nothing to press, and what is checked is in view. */
+  #filter:not(:popover-open) {
+    display: block;
+    position: static;
+    width: auto;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+    /* Fireproof has a closed panel rolled up, and out of reach. */
+    clip-path: none;
+    interactivity: auto;
+    transition: none;
+  }
+  #filter:not(:popover-open)::after {
+    content: none;
+  }
+  #filter-button,
+  .done,
+  .active .state {
+    display: none;
   }
 }
+/* The rail asks about the page, and so does what is in the panel. */
+#filter {
+  container-type: normal;
+}
 @container (max-width: 66.99rem) {
+  .index > .fp-page-rail {
+    display: contents;
+  }
   .facets {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
+  }
+  .facets > :first-child {
+    grid-column: 1 / -1;
+  }
+  /* The heading, its count and the filter in one row, and the colors in the next. */
+  .plates .fp-section-end {
+    display: contents;
+  }
+  .plates .themes {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+  /* The fields scroll, and under them stands what closes the panel, always in view. */
+  #filter:popover-open,
+  #facets {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  #filter {
+    padding: 0;
+    overflow: hidden;
+  }
+  .facets {
+    min-height: 0;
+    padding: calc(var(--fp-space-4) - var(--fp-hair));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .done {
+    flex: none;
+    padding: var(--fp-space-3) calc(var(--fp-space-4) - var(--fp-hair));
+    border-block-start: var(--fp-hair) solid var(--fp-rule);
   }
   #show-results {
-    grid-column: 1 / -1;
-    justify-self: start;
+    white-space: nowrap;
+  }
+  /* Too low for both. */
+  @media (max-height: 20rem) {
+    #filter {
+      overflow-y: auto;
+    }
+    #facets {
+      flex: none;
+    }
   }
 }
 /* "Clear the filter" while a box is checked or the search holds text; the note while no plate shows. */
@@ -157,10 +252,10 @@
 .plates:has(.grid > li:not([hidden])) > .fp-empty {
   display: none;
 }
-.plates > .clear {
+.plates > .active {
   margin-block: calc(-1 * var(--fp-space-3)) var(--fp-space-3);
 }
-.plates > .clear + *,
+.plates > .active + *,
 .plates > .fp-empty + * {
   margin-block-start: 0;
 }
@@ -261,9 +356,16 @@
 /* What an attribution takes of the first screen. */
 .detail {
   --lead: 0rem;
+  /* The masthead and the space under it. */
+  --above: 7.5rem;
 
   &:has(.fp-intro-lead) {
     --lead: 2rem;
+  }
+}
+@media (max-width: 43rem) {
+  .detail {
+    --above: 4.75rem;
   }
 }
 /* Closer than Fireproof's parts of a page stand, for a larger plate. */
@@ -278,7 +380,7 @@
 }
 .spread .plate {
   /* Plate, title, attribution and Download share the first screen. */
-  width: min(100%, max(20rem, calc((100svh - 16rem - var(--lead)) * 16 / 9)));
+  width: min(100%, max(20rem, calc((100svh - var(--above) - 8.5rem - var(--lead)) * 16 / 9)));
   overflow: hidden;
 }
 /* " for your screen" on a raster at the screen size only. */
@@ -431,7 +533,7 @@
   .spread[data-tall] .plate {
     --ratio: var(--shape-ratio);
 
-    width: min(100%, max(10rem, calc((100svh - 18rem - var(--lead)) * var(--ratio))));
+    width: min(100%, max(10rem, calc((100svh - var(--above) - 9.25rem - var(--lead)) * var(--ratio))));
     margin-inline: auto;
     touch-action: pan-y;
   }
@@ -440,7 +542,7 @@
     margin-block-end: calc(var(--fp-space-4) - var(--fp-space-8));
   }
   .spread[data-tall]:has(.motif-near) .plate {
-    width: min(100%, max(10rem, calc((100svh - 27rem - var(--lead)) * var(--ratio))));
+    width: min(100%, max(10rem, calc((100svh - var(--above) - 18.25rem - var(--lead)) * var(--ratio))));
   }
   .spread[data-tall] .motif-near {
     display: block;
@@ -459,23 +561,38 @@
   }
 }
 @media (max-width: 28rem) {
+  /* The 6 shapes in one row, down to 360px. */
+  .facets .fp-segmented:has(> :nth-child(6)) {
+    column-gap: var(--fp-space-2);
+  }
   /* Keeps the Download under the title to one line. */
   #quick-download [data-part='yours'] {
     display: none;
   }
 }
+@media (max-width: 22rem) {
+  /* Beside "26 of 207" and "Show 26 wallpapers" there is room for the word alone. */
+  #filter-button .fp-icon,
+  .done .fp-icon {
+    display: none;
+  }
+  .done {
+    gap: var(--fp-space-3);
+  }
+  .plates > .fp-section-head {
+    column-gap: var(--fp-space-2);
+  }
+}
 /* On touch phones the color row is one line that scrolls sideways; the padding keeps focus rings inside the scroll box. */
 @media (max-width: 60rem) and (pointer: coarse) {
-  .plates .fp-section-end:has(> .themes) {
-    flex-basis: 100%;
-    min-width: 0;
-  }
   .themes {
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
-    margin: -4px calc(-1 * var(--fp-space-2) - 4px);
-    padding: 4px;
+    /* On to the edge of the window, so that a color cut off there says that there are more. */
+    flex-grow: 1;
+    margin: -4px calc(-1 * var(--fp-gutter)) -4px calc(-1 * var(--fp-space-2) - 4px);
+    padding: 4px var(--fp-gutter) 4px 4px;
   }
   .themes > * {
     flex: none;
@@ -524,6 +641,7 @@
   .fp-masthead-end,
   .index > .fp-page-rail,
   .detail > .fp-page-rail,
+  #filter-button,
   .themes,
   #quick-download {
     display: none;
@@ -556,15 +674,15 @@
   }
 }
 
-/* ---- picker ---- */
+/* ---- picker and filter panels ---- */
 
-/* It is taller than the room beside most buttons. Then it takes the window's height under the masthead, so that the colors and
-   Import below the list of themes are in view. */
-@position-try --picker-window {
+/* They are taller than the room beside most buttons. Then they take the window's height under the masthead, so that the colors
+   and Import below the list of themes are in view. */
+@position-try --panel-window {
   inset: calc(var(--fp-mast) + var(--fp-space-3)) var(--fp-gutter) auto auto;
   max-height: calc(100svh - var(--fp-mast) - var(--fp-space-3) - var(--fp-gutter));
   margin: 0;
 }
-#picker[popover] {
-  position-try-fallbacks: flip-block, --picker-window;
+:is(#picker, #filter)[popover] {
+  position-try-fallbacks: flip-block, --panel-window;
 }

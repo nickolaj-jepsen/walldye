@@ -6,9 +6,11 @@ import monoBold from '@fireproofed/design/fonts/openmono-bold.woff2?url';
 import mono from '@fireproofed/design/fonts/openmono-regular.woff2?url';
 import italic from '@fireproofed/design/fonts/source-serif-4-latin-opsz-italic.woff2?url';
 import serif from '@fireproofed/design/fonts/source-serif-4-latin-opsz-normal.woff2?url';
+import Footer from '@fireproofed/design/astro/Footer.astro';
 import Masthead from '../components/Masthead.astro';
 import Picker from '../components/Picker.astro';
 import SharedTheme from '../components/SharedTheme.astro';
+import SiteLinks from '../components/SiteLinks.astro';
 import { inlineScript } from '../server/inline-script';
 import '../styles/site.css';
 
@@ -73,6 +75,12 @@ const transitionBoot = await inlineScript('transition');
     <Masthead current={nav} />
     <SharedTheme />
     <slot />
+    {/* On a phone the masthead has no room for these (site.css). */}
+    <Footer class="phone-links">
+      <Fragment slot="links">
+        <SiteLinks current={nav} />
+      </Fragment>
+    </Footer>
     <Picker />
     <script>
       import '../client/site.ts';
