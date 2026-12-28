@@ -49,12 +49,12 @@ const H = 810;
 const S = 4 / 3;
 const OW = W * S;
 const OH = H * S;
-/** Where the cursor rests on the index, beside the results line. */
+/** Where the cursor rests on the index, just under the color row. */
 const REST: [number, number] = [930, 168];
 /** Hovers nothing, so a capture there shows no hover state. */
 const NEUTRAL: [number, number] = [2, 2];
-/** How far the detail page is scrolled to lift the Download line off the frame's bottom edge, CSS px. */
-const SCROLL = 88;
+/** How far the detail page is scrolled, CSS px: lifts the Download line off the frame's bottom edge and leaves the plate clear of the sticky header. */
+const SCROLL = 46;
 /** The index's color row, in order; the last is the theme the rest of the film is in. */
 const INDEX_THEMES = [
   '[data-family="catppuccin"]',
@@ -565,6 +565,17 @@ async function record(browser: Browser, master: string, stills: string | null): 
       });
     });
   });
+  // `astro preview` has the browser revalidate every stylesheet, so the one that opts in to view transitions can
+  // come after the first render, and the browser then skips the transition. On walldye.com they are cached.
+  await ctx.route(
+    (url) => !/\.\w+$/.test(url.pathname),
+    async (route) => {
+      const response = await route.fetch();
+      const html = await response.text();
+      const optIn = '<style>@view-transition{navigation:auto}</style>';
+      await route.fulfill({ response, body: html.replace('</title>', `</title>${optIn}`) });
+    },
+  );
   const page = await ctx.newPage();
   const reel = new Reel(master);
   const film = new Film(page, reel, { up: await cursor(S), down: await cursor(S * 0.86) }, stills);
